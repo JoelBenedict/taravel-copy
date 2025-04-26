@@ -6,15 +6,14 @@ class AuthProvider with ChangeNotifier {
 
   Future<void> signIn(String email, String password, BuildContext context) async {
     try {
-      // Attempt to sign in the user
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      // Navigate to the Profile Page on success
+      // Pagkatapos mag sign in, punta sa profile page
       Navigator.pushReplacementNamed(context, '/profile');
     } on FirebaseAuthException catch (e) {
-      // Handle specific Firebase errors
+      // Pang identify ng ibat ibang errors for sign in
       String errorMessage;
       if (e.code == 'user-not-found') {
         errorMessage = 'No user found for that email.';
@@ -23,12 +22,10 @@ class AuthProvider with ChangeNotifier {
       } else {
         errorMessage = 'Sign In Failed: ${e.message}';
       }
-      // Show the error message in a SnackBar
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(errorMessage)),
       );
     } catch (e) {
-      // Handle any other errors
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An unexpected error occurred.')),
       );
