@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:travel_planning_app/api/firebase_auth_api.dart';
 
 class AuthProvider with ChangeNotifier {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  late FirebaseAuthAPI authService;
+  late Stream<User?> userStream;
 
-  Future<void> signIn(String email, String password, BuildContext context) async {
+  AuthProvider() {
+    authService = FirebaseAuthAPI();
+    userStream = authService.getUserStream();
+  }
+
+  Future<void> signIn(
+    String email,
+    String password,
+    BuildContext context,
+  ) async {
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
@@ -22,16 +33,31 @@ class AuthProvider with ChangeNotifier {
       } else {
         errorMessage = 'Sign In Failed: ${e.message}';
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(errorMessage)));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An unexpected error occurred.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('An unexpected error occurred.')));
     }
   }
 
-
+  Future<String> signUp({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    required String userName,
+  }) async {
+    String message = await authService.signUp(
+      email: email,
+      password: password,
+      firstName: firstName,
+      lastName: lastName,
+      userName: userName,
+    );
+    notifyListeners();
+    return message;
+  }
 }
-
