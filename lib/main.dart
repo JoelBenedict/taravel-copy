@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/signin_page.dart';
 import 'screens/auth/signup_page.dart';
@@ -10,7 +11,9 @@ import 'screens/find_similar_people_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(); // Initialize Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  ); // Initialize Firebase
   runApp(MyApp());
 }
 
@@ -28,7 +31,8 @@ class MyApp extends StatelessWidget {
           '/signup': (context) => SignUpPage(), // Sign Up page
           '/profile': (context) => ProfilePage(), // Profile page
           '/travelPlans': (context) => TravelPlansPage(), // Travel Plans page
-          '/findSimilarPeople': (context) => FindSimilarPeoplePage(), // Find Similar People page
+          '/findSimilarPeople':
+              (context) => FindSimilarPeoplePage(), // Find Similar People page
         },
       ),
     );
