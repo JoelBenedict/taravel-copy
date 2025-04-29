@@ -262,17 +262,28 @@ class _SignUpPageState extends State<SignUpPage> {
         _formKey.currentState!.save();
 
         try {
-          await context.read<AuthProvider>().authService.signUp(
+          String result = await context.read<AuthProvider>().signUp(
             email: email!,
             password: password!,
             firstName: firstName!,
             lastName: lastName!,
             userName: userName!,
           );
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Account created successfully')),
-          );
-          if (mounted) Navigator.pop(context);
+          
+          if (result == "Username already taken") {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Username already taken')),
+            );
+          } else if (result.startsWith("Successfully")) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Account created successfully')),
+            );
+            if (mounted) Navigator.pop(context);
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(result)),
+            );
+          }
         } catch (e) {
           print(e);
           ScaffoldMessenger.of(

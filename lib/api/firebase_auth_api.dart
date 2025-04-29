@@ -26,6 +26,16 @@ class FirebaseAuthAPI {
     required String userName,
   }) async {
     try {
+      // Check if username already exists
+      QuerySnapshot usernameSnapshot = await db
+          .collection('users')
+          .where('userName', isEqualTo: userName)
+          .get();
+      
+      if (usernameSnapshot.docs.isNotEmpty) {
+        return "Username already taken";
+      }
+      
       UserCredential credential = await auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
