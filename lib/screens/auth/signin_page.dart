@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
-// import 'package:animate_do/animate_do.dart';
+import 'package:animate_do/animate_do.dart';
+import 'signup_page.dart';
 
 class SignInPage extends StatelessWidget {
   final _idController = TextEditingController();
@@ -15,26 +16,32 @@ class SignInPage extends StatelessWidget {
       body: Container(
         width: double.infinity,
         decoration: BoxDecoration(
+          // make background a gradient
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            colors: [
-              const Color.fromRGBO(53, 214, 237, 1.000),
-              const Color.fromRGBO(101, 221, 239, 1.000),
-              const Color.fromRGBO(122, 229, 245, 1.000),
-              const Color.fromRGBO(151, 235, 244, 1.000),
-              const Color.fromRGBO(201, 246, 255, 1.000),
+            begin: Alignment.topCenter, //top-left to bottom-right
+            colors: const [
+              Color.fromRGBO(53, 214, 237, 1.000),
+              Color.fromRGBO(101, 221, 239, 1.000),
+              Color.fromRGBO(122, 229, 245, 1.000),
+              Color.fromRGBO(151, 235, 244, 1.000),
+              Color.fromRGBO(201, 246, 255, 1.000),
             ],
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Image.asset(
-              'assets/images/taravel_logo.png',
-              fit: BoxFit.fitWidth,
-              height: 200,
-              width: 200,
+            // add logo with fade down animation using animation_do
+            FadeInDown(
+              duration: Duration(milliseconds: 800),
+              child: Image.asset(
+                'assets/images/taravel_logo.png',
+                fit: BoxFit.fitWidth,
+                height: 200,
+                width: 200,
+              ),
             ),
+            // login container
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
@@ -49,94 +56,135 @@ class SignInPage extends StatelessWidget {
                   child: Column(
                     children: [
                       SizedBox(height: 60),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color.fromRGBO(63, 202, 227, 0.29),
-                              blurRadius: 20,
-                              offset: Offset(0, 10),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: Colors.grey.shade200,
+                      //add animation to text field container
+                      BounceInDown(
+                        duration: Duration(milliseconds: 900),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color.fromRGBO(63, 202, 227, 0.29),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                                spreadRadius: 10,
+                              ),
+                            ],
+                          ),
+                          // text fields
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: Colors.grey.shade200,
+                                    ),
+                                  ),
+                                ),
+                                // username textfield
+                                child: TextField(
+                                  controller: _idController,
+                                  decoration: InputDecoration(
+                                    hintText: "Username or E-mail",
+                                    hintStyle: TextStyle(color: Colors.grey),
+                                    border: InputBorder.none,
+                                    prefixIcon: Icon(
+                                      Icons.person,
+                                      color: Color.fromRGBO(
+                                        53,
+                                        214,
+                                        237,
+                                        1.000,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                              child: TextField(
-                                controller: _idController,
-                                decoration: InputDecoration(
-                                  hintText: "Username or E-mail",
-                                  hintStyle: TextStyle(color: Colors.grey),
-                                  border: InputBorder.none,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(
-                                border: Border(
-                                  bottom: BorderSide(
-                                    color: Colors.grey.shade200,
+                              Container(
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: Colors.grey.shade200,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: TextField(
-                                controller: _passwordController,
-                                decoration: InputDecoration(
-                                  hintText: "Password",
-                                  hintStyle: TextStyle(color: Colors.grey),
-                                  border: InputBorder.none,
+                                // password text feild
+                                child: TextField(
+                                  controller: _passwordController,
+                                  decoration: InputDecoration(
+                                    hintText: "Password",
+                                    hintStyle: TextStyle(color: Colors.grey),
+                                    border: InputBorder.none,
+                                    prefixIcon: Icon(
+                                      Icons.lock,
+                                      color: Color.fromRGBO(
+                                        53,
+                                        214,
+                                        237,
+                                        1.000,
+                                      ),
+                                    ),
+                                  ),
+                                  obscureText: true,
                                 ),
-                                obscureText: true,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       SizedBox(height: 20),
-                      MaterialButton(
-                        onPressed: () {
-                          authProvider.signIn(
-                            _idController.text.trim(),
-                            _passwordController.text.trim(),
-                            context,
-                          );
-                        },
-                        height: 50,
-                        // margin: EdgeInsets.symmetric(horizontal: 50),
-                        color: const Color.fromARGB(255, 0, 180, 230),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: Text(
-                          'Sign In',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                      // sign in button with animation
+                      FadeInUp(
+                        duration: Duration(milliseconds: 800),
+                        delay: Duration(milliseconds: 200),
+                        child: MaterialButton(
+                          // call signIn function from auth_provider on button press
+                          onPressed: () {
+                            authProvider.signIn(
+                              _idController.text.trim(), // pass given id
+                              _passwordController.text
+                                  .trim(), // pass given password
+                              context,
+                            );
+                          },
+                          height: 50,
+                          minWidth: double.infinity,
+                          color: Color.fromARGB(255, 0, 180, 230),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: Text(
+                            'Sign In',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                       ),
                       SizedBox(height: 10),
-                      TextButton(
-                        onPressed: () {
-                          // Navigate to the Sign Up page
-                          Navigator.pushNamed(context, '/signup');
-                        },
-                        child: Text(
-                          'Don’t have an account? Sign Up',
-                          style: TextStyle(
-                            color: const Color.fromARGB(255, 17, 195, 255),
-                            fontWeight: FontWeight.bold,
+                      // sign up navigation button with animation
+                      FadeInUp(
+                        duration: Duration(milliseconds: 700),
+                        delay: Duration(milliseconds: 300),
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              _routeToSignUp(),
+                            ); //use custom page route with animation pag navigate sa signup page
+                          },
+                          child: Text(
+                            'Don’t have an account? Sign Up',
+                            style: TextStyle(
+                              color: Color.fromARGB(255, 17, 195, 255),
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -148,6 +196,30 @@ class SignInPage extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  // custom route for transition effect from sign in to sign up (https://docs.flutter.dev/cookbook/animation/page-route-animation)
+  Route _routeToSignUp() {
+    return PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => SignUpPage(),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        const begin = Offset(1.0, 0.0); // slide in from right
+        const end = Offset.zero; //end position
+        const curve = Curves.ease; //ease in animation
+
+        //in between for defining range ng animation
+        final tween = Tween(
+          begin: begin,
+          end: end,
+        ).chain(CurveTween(curve: curve));
+        final offsetAnimation = animation.drive(
+          tween,
+        ); //apply tween to animation
+
+        //return slide transition gamit offset animation
+        return SlideTransition(position: offsetAnimation, child: child);
+      },
     );
   }
 }

@@ -269,20 +269,20 @@ class _SignUpPageState extends State<SignUpPage> {
             lastName: lastName!,
             userName: userName!,
           );
-          
+
           if (result == "Username already taken") {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Username already taken')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Username already taken')));
           } else if (result.startsWith("Successfully")) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text('Account created successfully')),
             );
             if (mounted) Navigator.pop(context);
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(result)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(result)));
           }
         } catch (e) {
           print(e);

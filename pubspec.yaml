@@ -41,6 +41,7 @@ dependencies:
   email_validator: ^3.0.0
   flutter_pw_validator: ^1.6.0
   animate_do: ^4.2.0
+  google_maps_flutter: ^2.12.1
 
 dev_dependencies:
   flutter_test:
