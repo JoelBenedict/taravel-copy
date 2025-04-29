@@ -299,6 +299,13 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       // APPBAR
       appBar: AppBar(
+        // LOGOUT BUTTON
+          leading: IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: () {
+              Navigator.of(context).pushNamed('/');
+            },
+          ),
 
         // Title
         title: Text('Profile Page'),
