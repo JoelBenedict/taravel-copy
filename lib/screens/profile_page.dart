@@ -66,6 +66,234 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+// Method to show dialog for adding new interest
+  void _AddInterestDialog() {
+    final TextEditingController interestController = TextEditingController();
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+
+        // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
+        return AlertDialog(
+          title: Text('Add New Interest'),
+          content: TextField(
+            controller: interestController,
+
+            // Header for the typing field
+            decoration: InputDecoration(
+              hintText: 'Enter your interest',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            // textCapitaliation: https://api.flutter.dev/flutter/material/TextField/textCapitalization.html
+            // automatic capilation of first letter <3
+            textCapitalization: TextCapitalization.words,
+          ),
+
+          actions: [
+            // Button to Cancel Editing
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('CANCEL'),
+            ),
+
+            // Button to add interest
+            TextButton(
+              onPressed: () {
+                // If there's a text, and it's not just spaces,
+                // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
+                if (interestController.text.trim().isNotEmpty) {
+                  setState(() {
+                    userData['interests'].add(interestController.text.trim());
+                  });
+                }
+                Navigator.of(context).pop();
+              },
+
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.blue,
+              ),
+              child: Text('ADD'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Method to show dialog for adding new travel style
+  void _AddTravelStyleDialog() {
+    final TextEditingController styleController = TextEditingController();
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+
+        // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
+        return AlertDialog(
+          title: Text('Add New Travel Style'),
+          content: TextField(
+            controller: styleController,
+
+            // Header for the typing field
+            decoration: InputDecoration(
+              hintText: 'Enter your travel style',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            // textCapitaliation: https://api.flutter.dev/flutter/material/TextField/textCapitalization.html
+            // automatic capilation of first letter <3
+            textCapitalization: TextCapitalization.words,
+          ),
+
+          actions: [
+            // Button to Cancel Editing
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text('CANCEL'),
+            ),
+
+            // Button to add interest
+            TextButton(
+              onPressed: () {
+                // If there's a text, and it's not just spaces,
+                // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
+                if (styleController.text.trim().isNotEmpty) {
+                  setState(() {
+                    userData['travelStyles'].add(styleController.text.trim());
+                  });
+                }
+                Navigator.of(context).pop();
+              },
+
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.blue,
+              ),
+              child: Text('ADD'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Widget to display user interests
+  Widget _buildInterestsList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        // Title
+        Text(
+          'Interests',
+          style: TextStyle(fontSize: 14, color: Colors.grey[600], fontWeight: FontWeight.w500),
+        ),
+
+        SizedBox(height: 8),
+        
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate( // Creates a list of Chip Widgets
+            userData['interests'].length,
+            // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
+            (index) => Chip(
+              backgroundColor: Colors.blue[100],
+              label: Text(
+                userData['interests'][index],
+                style: TextStyle(color: Colors.blue[800]),
+              ),
+
+              // Button to delete an interest
+              deleteIcon: _isEditing ? Icon(Icons.close, size: 18) : null,
+              onDeleted: _isEditing
+                  ? () {
+                      setState(() {
+                        userData['interests'].removeAt(index);
+                      });
+                    }
+                  : null,
+            ),
+          )..add( // Appedning of one more widget, which is the ActionChip nga
+              // When editing, add an actionChip for users to add their interests
+              // ActionChip: https://api.flutter.dev/flutter/material/ActionChip-class.html
+              _isEditing
+                  ? ActionChip(
+                      avatar: Icon(Icons.add, color: Colors.blue),
+                      label: Text('Add'),
+                      onPressed: () {
+                        _AddInterestDialog();
+                      },
+                    )
+                  : SizedBox.shrink(),
+            ),
+        ),
+      ],
+    );
+  }
+
+  // Widget to display travel styles
+  Widget _buildTravelStylesList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        // Title
+        Text(
+          'Travel Styles',
+          style: TextStyle(fontSize: 14, color: Colors.grey[600], fontWeight: FontWeight.w500),
+        ),
+
+        SizedBox(height: 8),
+
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: List.generate( // Creates a list of Chip Widgets
+            userData['travelStyles'].length,
+            // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
+            (index) => Chip(
+              backgroundColor: Colors.blue[100],
+              label: Text(
+                userData['travelStyles'][index],
+                style: TextStyle(color: Colors.blue[800]),
+              ),
+
+              // Button to delete an interest
+              deleteIcon: _isEditing ? Icon(Icons.close, size: 18) : null,
+              onDeleted: _isEditing
+                  ? () {
+                      setState(() {
+                        userData['travelStyles'].removeAt(index);
+                      });
+                    }
+                  : null,
+            ),
+          )..add( // Appedning of one more widget, which is the ActionChip nga
+              // When editing, add an actionChip for users to add their interests
+              // ActionChip: https://api.flutter.dev/flutter/material/ActionChip-class.html
+              _isEditing
+                  ? ActionChip(
+                      avatar: Icon(Icons.add, color: Colors.blue),
+                      label: Text('Add'),
+                      onPressed: () {
+                        _AddTravelStyleDialog();
+                      },
+                    )
+                  : SizedBox.shrink(),
+            ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -182,6 +410,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       
                       // Email (non-editable)
                       _buildNotEditableField('Email', userData['email']),
+                      SizedBox(height: 24),
+
+                      // Interests section
+                      _buildInterestsList(),
+                      SizedBox(height: 24),
+                      
+                      // Travel Styles section
+                      _buildTravelStylesList(),
                       SizedBox(height: 24),
                         
                       // Header for the notification eme
