@@ -1,16 +1,16 @@
-# travel_planning_app
+# Group Project: Travel Planning App
 
-A new Flutter project.
+**Group Name / App Name:** TARAVEL! <br/>
+**Section:** UV-4L <br/>
+**Group Members:** <br/>
+- <b>CADUYAC</b>, John Raven <br/>
+- <b>CUNANAN</b>, Nathaniel <br/>
+- <b>SANTOS</b>, Joel Benedict <br/>
 
-## Getting Started
+## Program Description
 
-This project is a starting point for a Flutter application.
+## Installation Guide
 
-A few resources to get you started if this is your first Flutter project:
+## How to use the app
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## References
