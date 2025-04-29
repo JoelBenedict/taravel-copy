@@ -227,21 +227,39 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
 
                   // Button to navigate to Travel Plans Page
-                  ElevatedButton(
+                  ElevatedButton.icon(
+                    icon: Icon(Icons.map),
+                    label: Text('Go to Travel Plans'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                     onPressed: () {
                       Navigator.pushNamed(context, '/travelPlans');
                     },
-                    child: Text('Go to Travel Plans'),
                   ),
 
                   SizedBox(height: 12),
 
                   // Button to navigate to Find Similar People Page
-                  ElevatedButton(
+                  ElevatedButton.icon(
+                    icon: Icon(Icons.people),
+                    label: Text('Find Similar People'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                     onPressed: () {
                       Navigator.pushNamed(context, '/findSimilarPeople');
                     },
-                    child: Text('Find Similar People'),
                   ),
                 ],
               ),
