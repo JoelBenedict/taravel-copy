@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:travel_planning_app/api/firebase_auth_api.dart';
+import 'package:email_validator/email_validator.dart';
 
 class AuthProvider with ChangeNotifier {
   late FirebaseAuthAPI authService;
@@ -11,12 +12,25 @@ class AuthProvider with ChangeNotifier {
     userStream = authService.getUserStream();
   }
 
-  Future<void> signIn(
-    String email,
-    String password,
-    BuildContext context,
-  ) async {
+  Future<void> signIn(String id, String password, BuildContext context) async {
     try {
+      String? email;
+
+      // check if given id is email or hinde
+      if (EmailValidator.validate(id)) {
+        //if email set local var email as given id
+        email = id;
+      } else {
+        // else fetch ung email from firestore using id
+        email = await authService.getEmailByUserName(id);
+      }
+      // if id does not exist in db return error message
+      if (email == null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('User not found.')));
+        return;
+      }
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: email,
         password: password,
@@ -27,7 +41,7 @@ class AuthProvider with ChangeNotifier {
       // Pang identify ng ibat ibang errors for sign in
       String errorMessage;
       if (e.code == 'user-not-found') {
-        errorMessage = 'No user found for that email.';
+        errorMessage = 'No user found for that account.';
       } else if (e.code == 'wrong-password') {
         errorMessage = 'Incorrect password.';
       } else {

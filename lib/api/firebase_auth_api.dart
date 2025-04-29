@@ -48,4 +48,24 @@ class FirebaseAuthAPI {
   Future<void> signOut() async {
     await auth.signOut();
   }
+
+  Future<String?> getEmailByUserName(String userName) async {
+    // find the email with given username in signin in the firestore db
+    try {
+      QuerySnapshot snapshot =
+          await db
+              .collection('users')
+              .where('userName', isEqualTo: userName)
+              .get();
+
+      if (snapshot.docs.isEmpty) {
+        return null;
+      }
+
+      //return email
+      return snapshot.docs.first['email'] as String;
+    } catch (e) {
+      return null;
+    }
+  }
 }

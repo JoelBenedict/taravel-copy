@@ -4,7 +4,7 @@ import '../../providers/auth_provider.dart';
 // import 'package:animate_do/animate_do.dart';
 
 class SignInPage extends StatelessWidget {
-  final _emailController = TextEditingController();
+  final _idController = TextEditingController();
   final _passwordController = TextEditingController();
 
   @override
@@ -73,9 +73,9 @@ class SignInPage extends StatelessWidget {
                                 ),
                               ),
                               child: TextField(
-                                controller: _emailController,
+                                controller: _idController,
                                 decoration: InputDecoration(
-                                  hintText: "Email",
+                                  hintText: "Username or E-mail",
                                   hintStyle: TextStyle(color: Colors.grey),
                                   border: InputBorder.none,
                                 ),
@@ -107,7 +107,7 @@ class SignInPage extends StatelessWidget {
                       MaterialButton(
                         onPressed: () {
                           authProvider.signIn(
-                            _emailController.text.trim(),
+                            _idController.text.trim(),
                             _passwordController.text.trim(),
                             context,
                           );
