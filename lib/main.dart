@@ -34,6 +34,8 @@ class MyApp extends StatelessWidget {
           '/findSimilarPeople':
               (context) => FindSimilarPeoplePage(), // Find Similar People page
         },
+        debugShowCheckedModeBanner:
+          false, // //https://www.geeksforgeeks.org/flutter-remove-the-debug-banner/
       ),
     );
   }
