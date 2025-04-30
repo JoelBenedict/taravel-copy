@@ -173,20 +173,33 @@ class SignInPage extends StatelessWidget {
                       FadeInUp(
                         duration: Duration(milliseconds: 700),
                         delay: Duration(milliseconds: 300),
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              _routeToSignUp(),
-                            ); //use custom page route with animation pag navigate sa signup page
-                          },
-                          child: Text(
-                            'Don’t have an account? Sign Up',
-                            style: TextStyle(
-                              color: Color.fromARGB(255, 17, 195, 255),
-                              fontWeight: FontWeight.bold,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Don't have an account yet?",
+                              style: TextStyle(
+                                color: Color.fromARGB(255, 16, 82, 105),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ),
+
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  _routeToSignUp(),
+                                ); //use custom page route with animation pag navigate sa signup page
+                              },
+                              child: Text(
+                                'Sign Up',
+                                style: TextStyle(
+                                  color: Color.fromARGB(255, 17, 195, 255),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
                       ),
                     ],
                   ),
