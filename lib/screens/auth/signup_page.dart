@@ -24,7 +24,8 @@ class _SignUpPageState extends State<SignUpPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back,
+          color: Colors.white),
           onPressed: () {
             Navigator.of(context).pushNamed('/');
           },
@@ -35,6 +36,7 @@ class _SignUpPageState extends State<SignUpPage> {
           'Sign In',
           style: TextStyle(
             fontWeight: FontWeight.bold,
+            color: Colors.white
           ),
         ),
 
