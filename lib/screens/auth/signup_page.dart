@@ -22,7 +22,25 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Sign Up')),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.of(context).pushNamed('/');
+          },
+          tooltip: 'Back', // To show kung para san yung button
+        ),
+        
+        title: Text(
+          'Sign In',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+
+        backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000)),
+
+
       body: Container(
         width: double.infinity,
         decoration: BoxDecoration(
