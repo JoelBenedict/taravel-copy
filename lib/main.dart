@@ -3,18 +3,28 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
+import 'providers/travel_plan_provider.dart';
 import 'screens/auth/signin_page.dart';
 import 'screens/auth/signup_page.dart';
 import 'screens/profile_page.dart';
 import 'screens/travel_plans_page.dart';
 import 'screens/find_similar_people_page.dart';
+import 'screens/itinerary_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   ); // Initialize Firebase
-  runApp(MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => TravelPlanProvider()),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -25,14 +35,15 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Travel Planning App',
         theme: ThemeData(primarySwatch: Colors.blue),
-        initialRoute: '/', // Set the initial route to the Sign In page
+        initialRoute: '/', 
         routes: {
-          '/': (context) => SignInPage(), // Sign In page
-          '/signup': (context) => SignUpPage(), // Sign Up page
-          '/profile': (context) => ProfilePage(), // Profile page
-          '/travelPlans': (context) => TravelPlansPage(), // Travel Plans page
+          '/': (context) => SignInPage(), 
+          '/signup': (context) => SignUpPage(), 
+          '/profile': (context) => ProfilePage(), 
+          '/travelPlans': (context) => TravelPlansPage(), 
           '/findSimilarPeople':
-              (context) => FindSimilarPeoplePage(), // Find Similar People page
+              (context) => FindSimilarPeoplePage(), 
+
         },
         debugShowCheckedModeBanner:
           false, // //https://www.geeksforgeeks.org/flutter-remove-the-debug-banner/
