@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_pw_validator/Resource/MyColors.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import '../common/drawer.dart';
 
 class ProfilePage extends StatefulWidget {
   @override
@@ -26,7 +27,8 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _firstNameController; // Controller for firstName
   late TextEditingController _lastNameController; // Controller for lastName
   late TextEditingController _phoneController; // Controller for phoneNumber
-  late TextEditingController _notificationGapController; // Controller for notifGap (how many days kineme)
+  late TextEditingController
+      _notificationGapController; // Controller for notifGap (how many days kineme)
 
   // Initialize each controller with the value galing sa userData
   @override
@@ -35,7 +37,8 @@ class _ProfilePageState extends State<ProfilePage> {
     _firstNameController = TextEditingController(text: userData['firstName']);
     _lastNameController = TextEditingController(text: userData['lastName']);
     _phoneController = TextEditingController(text: userData['phoneNumber']);
-    _notificationGapController = TextEditingController(text: userData['notificationGap'].toString());
+    _notificationGapController =
+        TextEditingController(text: userData['notificationGap'].toString());
   }
 
   // Disposing to prevent any leaks sa pipe, emeee sa memory
@@ -66,9 +69,9 @@ class _ProfilePageState extends State<ProfilePage> {
       builder: (BuildContext context) {
         return Container(
           padding: EdgeInsets.all(20),
-
           child: Column(
-            mainAxisSize: MainAxisSize.min, // Para yung column ay sakto lang sa children
+            mainAxisSize:
+                MainAxisSize.min, // Para yung column ay sakto lang sa children
             children: [
               // Header
               Text(
@@ -84,7 +87,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
               // TAKE A PHOTO
               ListTile(
-                leading: Icon(Icons.camera_alt, color: const Color.fromARGB(255, 64, 148, 187)),
+                leading: Icon(Icons.camera_alt,
+                    color: const Color.fromARGB(255, 64, 148, 187)),
                 title: Text('Take a Photo'),
                 onTap: () async {
                   Navigator.pop(context);
@@ -99,7 +103,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
               // SELECT A PHOTO FROM GALLERY
               ListTile(
-                leading: Icon(Icons.photo_library, color: const Color.fromARGB(255, 64, 148, 187)),
+                leading: Icon(Icons.photo_library,
+                    color: const Color.fromARGB(255, 64, 148, 187)),
                 title: Text('Choose from Gallery'),
                 onTap: () async {
                   Navigator.pop(context);
@@ -115,7 +120,8 @@ class _ProfilePageState extends State<ProfilePage> {
               // If image exists, create a way to delete it
               if (imageFile != null)
                 ListTile(
-                  leading: Icon(Icons.delete, color: const Color.fromARGB(255, 18, 92, 123)),
+                  leading: Icon(Icons.delete,
+                      color: const Color.fromARGB(255, 18, 92, 123)),
                   title: Text('Remove Photo'),
                   onTap: () {
                     Navigator.pop(context);
@@ -139,7 +145,8 @@ class _ProfilePageState extends State<ProfilePage> {
       userData['lastName'] = _lastNameController.text;
       userData['phoneNumber'] = _phoneController.text;
       // tryParse: https://api.flutter.dev/flutter/dart-core/int/tryParse.html
-      userData['notificationGap'] = int.tryParse(_notificationGapController.text) ?? 3;
+      userData['notificationGap'] =
+          int.tryParse(_notificationGapController.text) ?? 3;
       _isEditing = false;
     });
 
@@ -153,7 +160,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Text('Profile updated successfully!'),
           ],
         ),
-        
+
         // Adding Design for the snackBar
         backgroundColor: const Color.fromARGB(255, 37, 137, 152),
         duration: Duration(seconds: 3),
@@ -168,11 +175,10 @@ class _ProfilePageState extends State<ProfilePage> {
 // Method to show dialog for adding new interest
   void _AddInterestDialog() {
     final TextEditingController interestController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
-
         // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
         return AlertDialog(
           // https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
@@ -180,7 +186,8 @@ class _ProfilePageState extends State<ProfilePage> {
           // Header for the typing field
           title: Row(
             children: [
-              Icon(Icons.interests, color: const Color.fromARGB(255, 37, 137, 152)),
+              Icon(Icons.interests,
+                  color: const Color.fromARGB(255, 37, 137, 152)),
               SizedBox(width: 10),
               Text('Add New Interest'),
             ],
@@ -260,17 +267,17 @@ class _ProfilePageState extends State<ProfilePage> {
   // Method to show dialog for adding new travel style
   void _AddTravelStyleDialog() {
     final TextEditingController styleController = TextEditingController();
-    
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
-
         // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
         return AlertDialog(
           // Header for the typing field
           title: Row(
             children: [
-              Icon(Icons.luggage, color: const Color.fromARGB(255, 37, 137, 152)),
+              Icon(Icons.luggage,
+                  color: const Color.fromARGB(255, 37, 137, 152)),
               SizedBox(width: 10),
               Text('Add New Travel Style'),
             ],
@@ -292,8 +299,9 @@ class _ProfilePageState extends State<ProfilePage> {
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(color: Colors.blue, width: 2),
               ),
-              
-              prefixIcon: Icon(Icons.airplanemode_active, color: Colors.blue[300]),
+
+              prefixIcon:
+                  Icon(Icons.airplanemode_active, color: Colors.blue[300]),
               filled: true,
               fillColor: Colors.blue[50],
             ),
@@ -352,17 +360,17 @@ class _ProfilePageState extends State<ProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         // Title
         Row(
           children: [
-            Icon(Icons.interests, size: 18, color: const Color.fromARGB(255, 37, 137, 152)),
+            Icon(Icons.interests,
+                size: 18, color: const Color.fromARGB(255, 37, 137, 152)),
             SizedBox(width: 6),
             Text(
               'Interests',
-                style: TextStyle(
-                fontSize: 16, 
-                color: const Color.fromARGB(255, 37, 137, 152), 
+              style: TextStyle(
+                fontSize: 16,
+                color: const Color.fromARGB(255, 37, 137, 152),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -370,14 +378,15 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
 
         SizedBox(height: 12),
-        
+
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: List.generate( // Creates a list of Chip Widgets
+          children: List.generate(
+            // Creates a list of Chip Widgets
             userData['interests'].length,
             // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
-            
+
             (index) => Chip(
               backgroundColor: Colors.blue[50],
               side: BorderSide(color: Colors.blue[100]!),
@@ -403,15 +412,16 @@ class _ProfilePageState extends State<ProfilePage> {
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
 
               // Button to delete an interest
-              deleteIcon: _isEditing 
-                ? Container(
-                    decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.close, size: 16, color: Colors.red[700]),
-                  ) 
-                : null,
+              deleteIcon: _isEditing
+                  ? Container(
+                      decoration: BoxDecoration(
+                        color: Colors.red[50],
+                        shape: BoxShape.circle,
+                      ),
+                      child:
+                          Icon(Icons.close, size: 16, color: Colors.red[700]),
+                    )
+                  : null,
               onDeleted: _isEditing
                   ? () {
                       setState(() {
@@ -420,12 +430,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     }
                   : null,
             ),
-          )..add( // Appedning of one more widget, which is the ActionChip nga
+          )..add(
+              // Appedning of one more widget, which is the ActionChip nga
               // When editing, add an actionChip for users to add their interests
               // ActionChip: https://api.flutter.dev/flutter/material/ActionChip-class.html
               _isEditing
                   ? ActionChip(
-
                       avatar: Container(
                         padding: EdgeInsets.all(4),
                         decoration: BoxDecoration(
@@ -438,7 +448,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       side: BorderSide(color: Colors.blue[100]!),
                       elevation: 2,
                       shadowColor: Colors.blue[200],
-
                       label: Text(
                         'Add Interest',
                         style: TextStyle(
@@ -446,7 +455,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       onPressed: () {
                         _AddInterestDialog();
                       },
@@ -463,19 +471,18 @@ class _ProfilePageState extends State<ProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         // Title
         Row(
           children: [
-            Icon(Icons.luggage, size: 18, color: const Color.fromARGB(255, 37, 137, 152)),
+            Icon(Icons.luggage,
+                size: 18, color: const Color.fromARGB(255, 37, 137, 152)),
             SizedBox(width: 6),
             Text(
               'Travel Styles',
               style: TextStyle(
-                fontSize: 16, 
-                color: const Color.fromARGB(255, 37, 137, 152), 
-                fontWeight: FontWeight.w600
-              ),
+                  fontSize: 16,
+                  color: const Color.fromARGB(255, 37, 137, 152),
+                  fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -485,10 +492,11 @@ class _ProfilePageState extends State<ProfilePage> {
         Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: List.generate( // Creates a list of Chip Widgets
+          children: List.generate(
+            // Creates a list of Chip Widgets
             userData['travelStyles'].length,
             // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
-            
+
             (index) => Chip(
               backgroundColor: Colors.blue[50],
               side: BorderSide(color: Colors.blue[100]!),
@@ -503,7 +511,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   color: const Color.fromARGB(255, 37, 137, 152),
                 ),
               ),
-              
+
               label: Text(
                 userData['travelStyles'][index],
                 style: TextStyle(
@@ -514,15 +522,16 @@ class _ProfilePageState extends State<ProfilePage> {
               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
 
               // Button to delete an interest
-              deleteIcon: _isEditing 
-                ? Container(
-                    decoration: BoxDecoration(
-                      color: Colors.red[50],
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.close, size: 16, color: Colors.red[700]),
-                  ) 
-                : null,
+              deleteIcon: _isEditing
+                  ? Container(
+                      decoration: BoxDecoration(
+                        color: Colors.red[50],
+                        shape: BoxShape.circle,
+                      ),
+                      child:
+                          Icon(Icons.close, size: 16, color: Colors.red[700]),
+                    )
+                  : null,
               onDeleted: _isEditing
                   ? () {
                       setState(() {
@@ -531,12 +540,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     }
                   : null,
             ),
-          )..add( // Appedning of one more widget, which is the ActionChip nga
+          )..add(
+              // Appedning of one more widget, which is the ActionChip nga
               // When editing, add an actionChip for users to add their interests
               // ActionChip: https://api.flutter.dev/flutter/material/ActionChip-class.html
               _isEditing
                   ? ActionChip(
-
                       avatar: Container(
                         padding: EdgeInsets.all(4),
                         decoration: BoxDecoration(
@@ -549,7 +558,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       side: BorderSide(color: Colors.blue[100]!),
                       elevation: 2,
                       shadowColor: Colors.blue[200],
-
                       label: Text(
                         'Add Travel Style',
                         style: TextStyle(
@@ -557,7 +565,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      
                       onPressed: () {
                         _AddTravelStyleDialog();
                       },
@@ -574,15 +581,6 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       // APPBAR
       appBar: AppBar(
-        // LOGOUT BUTTON
-        leading: IconButton(
-          icon: Icon(Icons.logout),
-          onPressed: () {
-            Navigator.of(context).pushNamed('/');
-          },
-          tooltip: 'Logout', // To show kung para san yung button
-        ),
-
         // Title
         title: Text(
           'Profile Page',
@@ -606,16 +604,18 @@ class _ProfilePageState extends State<ProfilePage> {
                 });
               }
             },
-            tooltip: _isEditing ? 'Save Profile' : 'Edit Profile', // To show kung para san yung button
+            tooltip: _isEditing
+                ? 'Save Profile'
+                : 'Edit Profile', // To show kung para san yung button
           ),
         ],
       ),
 
+      drawer: const DrawerComponent(),
       // BODY
       body: SingleChildScrollView(
         child: Column(
           children: [
-
             // Icon for Profile Picture
             Container(
               // Gradienting the background of the AVATAR
@@ -647,15 +647,17 @@ class _ProfilePageState extends State<ProfilePage> {
                         radius: 60,
                         backgroundColor: Colors.white,
                         // if merong image, set it, otherwise, set it to null
-                        backgroundImage: imageFile != null ? FileImage(imageFile!) : null,
+                        backgroundImage:
+                            imageFile != null ? FileImage(imageFile!) : null,
 
                         // if imageFile == null, just put initials inside the circle
                         child: imageFile == null
                             ? Text(
                                 '${userData['firstName'][0]}${userData['lastName'][0]}',
                                 style: TextStyle(
-                                  fontSize: 40, 
-                                  color: const Color.fromRGBO(53, 214, 237, 1.000),
+                                  fontSize: 40,
+                                  color:
+                                      const Color.fromRGBO(53, 214, 237, 1.000),
                                   fontWeight: FontWeight.bold,
                                 ),
                               )
@@ -696,13 +698,12 @@ class _ProfilePageState extends State<ProfilePage> {
                             tooltip: "Set profile picture",
                           ),
                         ),
-
                       ),
                   ],
                 ),
               ),
             ),
-            
+
             // User details section
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -713,10 +714,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
-
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -737,7 +736,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
 
                       SizedBox(height: 20),
-                      
+
                       // First Name and Last Name row
                       Row(
                         children: [
@@ -760,11 +759,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
 
                       SizedBox(height: 20),
-                      
+
                       // Username (not editable)
                       _buildNotEditableField('Username', userData['username']),
                       SizedBox(height: 20),
-                      
+
                       // Phone Number
                       _buildEditableField(
                         'Phone Number',
@@ -772,22 +771,25 @@ class _ProfilePageState extends State<ProfilePage> {
                         enabled: _isEditing,
                       ),
                       SizedBox(height: 20),
-                      
+
                       // Email (non-editable)
                       _buildNotEditableField('Email', userData['email']),
-                      
-                      Divider(height: 40, thickness: 1, color: Colors.grey[200]),
-                      
+
+                      Divider(
+                          height: 40, thickness: 1, color: Colors.grey[200]),
+
                       // Interests section
                       _buildInterestsList(),
-                      
-                      Divider(height: 40, thickness: 1, color: Colors.grey[200]),
-                      
+
+                      Divider(
+                          height: 40, thickness: 1, color: Colors.grey[200]),
+
                       // Travel Styles section
                       _buildTravelStylesList(),
-                      
-                      Divider(height: 40, thickness: 1, color: Colors.grey[200]),
-                        
+
+                      Divider(
+                          height: 40, thickness: 1, color: Colors.grey[200]),
+
                       // Header for the notification eme
                       Row(
                         children: [
@@ -816,9 +818,7 @@ class _ProfilePageState extends State<ProfilePage> {
                               keyboardType: TextInputType.number,
                             ),
                           ),
-
                           SizedBox(width: 16),
-
                           Container(
                             padding: EdgeInsets.all(10),
                             decoration: BoxDecoration(
@@ -836,68 +836,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ],
                   ),
                 ),
-              ),
-            ),
-            
-            // Buttons for navigation
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-
-                  // Button to navigate to Travel Plans Page
-                  ElevatedButton.icon(
-                    icon: Icon(Icons.map),
-                    label: Text(
-                      'Go to Travel Plans',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue[700],
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 3,
-                      shadowColor: Colors.blue,
-                    ),
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/travelPlans');
-                    },
-                  ),
-
-                  SizedBox(height: 12),
-
-                  // Button to navigate to Find Similar People Page
-                  ElevatedButton.icon(
-                    icon: Icon(Icons.people),
-                    label: Text(
-                      'Find Similar People',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue[700],
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 3,
-                      shadowColor: Colors.blue,
-                    ),
-                    onPressed: () {
-                      Navigator.pushNamed(context, '/findSimilarPeople');
-                    },
-                  ),
-                ],
               ),
             ),
           ],
@@ -923,10 +861,9 @@ class _ProfilePageState extends State<ProfilePage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14, 
-            color: Colors.blue[800], 
-            fontWeight: FontWeight.w500
-          ),
+              fontSize: 14,
+              color: Colors.blue[800],
+              fontWeight: FontWeight.w500),
         ),
 
         SizedBox(height: 8),
@@ -975,16 +912,14 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildNotEditableField(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         // Unang anak: Label
         Text(
           label,
           style: TextStyle(
-            fontSize: 14, 
-            color: Colors.blue[800], 
-            fontWeight: FontWeight.w500
-          ),
+              fontSize: 14,
+              color: Colors.blue[800],
+              fontWeight: FontWeight.w500),
         ),
 
         SizedBox(height: 8),
@@ -1028,7 +963,7 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Icon(
                 Icons.info_outline,
-                size: 12, 
+                size: 12,
                 color: Colors.grey[500],
               ),
               SizedBox(width: 4),
