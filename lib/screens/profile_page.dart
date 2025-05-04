@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_pw_validator/Resource/MyColors.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class ProfilePage extends StatefulWidget {
   @override
@@ -19,6 +21,7 @@ class _ProfilePageState extends State<ProfilePage> {
     'notificationGap': 3, // days before travel date
   };
 
+  File? imageFile;
   bool _isEditing = false;
   late TextEditingController _firstNameController; // Controller for firstName
   late TextEditingController _lastNameController; // Controller for lastName
@@ -43,6 +46,89 @@ class _ProfilePageState extends State<ProfilePage> {
     _phoneController.dispose();
     _notificationGapController.dispose();
     super.dispose();
+  }
+
+  // Method to show image picker options
+  void _showImagePickerOptions() {
+    // When clicked, show a modal for the user to select if
+    // 1: They want to take a picture
+    // 2: They want to select a picture
+    // showModalBottomSheet: https://api.flutter.dev/flutter/material/showModalBottomSheet.html
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color.fromARGB(255, 239, 247, 249),
+      // For Rounder Corners nung modal
+      // RoundRectangleBorder: https://api.flutter.dev/flutter/painting/RoundedRectangleBorder-class.html
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+
+      builder: (BuildContext context) {
+        return Container(
+          padding: EdgeInsets.all(20),
+
+          child: Column(
+            mainAxisSize: MainAxisSize.min, // Para yung column ay sakto lang sa children
+            children: [
+              // Header
+              Text(
+                'Change Profile Picture',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: const Color.fromARGB(255, 64, 148, 187),
+                ),
+              ),
+
+              SizedBox(height: 20),
+
+              // TAKE A PHOTO
+              ListTile(
+                leading: Icon(Icons.camera_alt, color: const Color.fromARGB(255, 64, 148, 187)),
+                title: Text('Take a Photo'),
+                onTap: () async {
+                  Navigator.pop(context);
+                  final image = await ImagePicker().pickImage(
+                    source: ImageSource.camera,
+                  );
+                  setState(() {
+                    imageFile = image == null ? null : File(image.path);
+                  });
+                },
+              ),
+
+              // SELECT A PHOTO FROM GALLERY
+              ListTile(
+                leading: Icon(Icons.photo_library, color: const Color.fromARGB(255, 64, 148, 187)),
+                title: Text('Choose from Gallery'),
+                onTap: () async {
+                  Navigator.pop(context);
+                  final image = await ImagePicker().pickImage(
+                    source: ImageSource.gallery,
+                  );
+                  setState(() {
+                    imageFile = image == null ? null : File(image.path);
+                  });
+                },
+              ),
+
+              // If image exists, create a way to delete it
+              if (imageFile != null)
+                ListTile(
+                  leading: Icon(Icons.delete, color: const Color.fromARGB(255, 18, 92, 123)),
+                  title: Text('Remove Photo'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      imageFile = null;
+                    });
+                  },
+                ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   // Method to save edited user data
@@ -505,6 +591,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
         backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000),
+        elevation: 2,
 
         actions: [
           // Upper Right Icon to know if the profile fage is editable or not.
@@ -528,9 +615,8 @@ class _ProfilePageState extends State<ProfilePage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            
-            // TO DO!! Picture and Camera thing in prev exer.
-            // Creating lowkey an icon, where image picker and taker will be implemented later
+
+            // Icon for Profile Picture
             Container(
               // Gradienting the background of the AVATAR
               // https://stackoverflow.com/questions/50412484/gradient-background-on-flutter-appbar
@@ -551,23 +637,67 @@ class _ProfilePageState extends State<ProfilePage> {
 
               // AVATAR IN THE MIDDLE
               child: Center(
-
-                // Creating an alternative avatar using initials of fname and lname
                 child: Stack(
                   children: [
-                    // CircleAvatar: https://api.flutter.dev/flutter/material/CircleAvatar-class.html
-                    CircleAvatar(
-                      radius: 60,
-                      backgroundColor: Colors.white,
-                      child: Text(
-                        '${userData['firstName'][0]}${userData['lastName'][0]}',
-                        style: TextStyle(
-                          fontSize: 40, 
-                          color: const Color.fromRGBO(53, 214, 237, 1.000),
-                          fontWeight: FontWeight.bold,
-                        ),
+                    GestureDetector(
+                      // onTap, give the user the option to select image, or take image.
+                      onTap: _isEditing ? _showImagePickerOptions : null,
+                      // CircleAvatar: https://api.flutter.dev/flutter/material/CircleAvatar-class.html
+                      child: CircleAvatar(
+                        radius: 60,
+                        backgroundColor: Colors.white,
+                        // if merong image, set it, otherwise, set it to null
+                        backgroundImage: imageFile != null ? FileImage(imageFile!) : null,
+
+                        // if imageFile == null, just put initials inside the circle
+                        child: imageFile == null
+                            ? Text(
+                                '${userData['firstName'][0]}${userData['lastName'][0]}',
+                                style: TextStyle(
+                                  fontSize: 40, 
+                                  color: const Color.fromRGBO(53, 214, 237, 1.000),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              )
+                            : null,
                       ),
                     ),
+
+                    // If Editing, create a small icon of camera
+                    if (_isEditing)
+                      // Positioned: https://api.flutter.dev/flutter/widgets/Positioned-class.html
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+
+                        // Container for the Icon Button
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(255, 70, 164, 183),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black38,
+                                blurRadius: 6,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+
+                          // IconButton for camera
+                          child: IconButton(
+                            icon: Icon(Icons.camera_alt),
+                            color: Colors.white,
+                            iconSize: 20,
+                            padding: EdgeInsets.all(8),
+                            constraints: BoxConstraints(),
+                            onPressed: _showImagePickerOptions,
+                            tooltip: "Set profile picture",
+                          ),
+                        ),
+
+                      ),
                   ],
                 ),
               ),
@@ -593,14 +723,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Header of the Infos
                       Row(
                         children: [
-                          Icon(Icons.person, color: const Color.fromARGB(255, 37, 137, 152)),
+                          Icon(Icons.person, color: Colors.blue[800]),
                           SizedBox(width: 10),
                           Text(
                             'Personal Information',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color.fromARGB(255, 37, 137, 152),
+                              color: Colors.blue[800],
                             ),
                           ),
                         ],
@@ -661,14 +791,14 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Header for the notification eme
                       Row(
                         children: [
-                          Icon(Icons.notifications, color: const Color.fromARGB(255, 37, 137, 152)),
+                          Icon(Icons.notifications, color: Colors.blue[800]),
                           SizedBox(width: 10),
                           Text(
                             'Notification Settings',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: const Color.fromARGB(255, 37, 137, 152),
+                              color: Colors.blue[800],
                             ),
                           ),
                         ],
@@ -697,7 +827,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             ),
                             child: Icon(
                               Icons.notifications_active,
-                              color: const Color.fromARGB(255, 37, 137, 152),
+                              color: Colors.blue[700],
                               size: 28,
                             ),
                           ),
@@ -727,7 +857,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                      backgroundColor: Colors.blue[700],
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -754,7 +884,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                      backgroundColor: Colors.blue[700],
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
@@ -794,7 +924,7 @@ class _ProfilePageState extends State<ProfilePage> {
           label,
           style: TextStyle(
             fontSize: 14, 
-            color: const Color.fromARGB(255, 37, 137, 152), 
+            color: Colors.blue[800], 
             fontWeight: FontWeight.w500
           ),
         ),
@@ -824,7 +954,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: const Color.fromARGB(255, 37, 137, 152), width: 2),
+              borderSide: BorderSide(color: Colors.blue[700]!, width: 2),
             ),
 
             disabledBorder: OutlineInputBorder(
@@ -852,7 +982,7 @@ class _ProfilePageState extends State<ProfilePage> {
           label,
           style: TextStyle(
             fontSize: 14, 
-            color: const Color.fromARGB(255, 37, 137, 152), 
+            color: Colors.blue[800], 
             fontWeight: FontWeight.w500
           ),
         ),
