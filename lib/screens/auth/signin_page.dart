@@ -15,11 +15,11 @@ class SignInPage extends StatelessWidget {
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           // make background a gradient
           gradient: LinearGradient(
             begin: Alignment.topCenter, //top-left to bottom-right
-            colors: const [
+            colors: [
               Color.fromRGBO(53, 214, 237, 1.000),
               Color.fromRGBO(101, 221, 239, 1.000),
               Color.fromRGBO(122, 229, 245, 1.000),
@@ -33,7 +33,7 @@ class SignInPage extends StatelessWidget {
           children: [
             // add logo with fade down animation using animation_do
             FadeInDown(
-              duration: Duration(milliseconds: 800),
+              duration: const Duration(milliseconds: 800),
               child: Image.asset(
                 'assets/images/taravel_logo.png',
                 fit: BoxFit.fitWidth,
@@ -44,7 +44,7 @@ class SignInPage extends StatelessWidget {
             // login container
             Expanded(
               child: Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(60),
@@ -52,18 +52,18 @@ class SignInPage extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.all(30),
+                  padding: const EdgeInsets.all(30),
                   child: Column(
                     children: [
-                      SizedBox(height: 60),
+                      const SizedBox(height: 60),
                       //add animation to text field container
                       BounceInDown(
-                        duration: Duration(milliseconds: 900),
+                        duration: const Duration(milliseconds: 900),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(10),
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                 color: Color.fromRGBO(63, 202, 227, 0.29),
                                 blurRadius: 20,
@@ -76,7 +76,7 @@ class SignInPage extends StatelessWidget {
                           child: Column(
                             children: [
                               Container(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
@@ -87,7 +87,7 @@ class SignInPage extends StatelessWidget {
                                 // username textfield
                                 child: TextField(
                                   controller: _idController,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: "Username or E-mail",
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -104,7 +104,7 @@ class SignInPage extends StatelessWidget {
                                 ),
                               ),
                               Container(
-                                padding: EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   border: Border(
                                     bottom: BorderSide(
@@ -115,7 +115,7 @@ class SignInPage extends StatelessWidget {
                                 // password text feild
                                 child: TextField(
                                   controller: _passwordController,
-                                  decoration: InputDecoration(
+                                  decoration: const InputDecoration(
                                     hintText: "Password",
                                     hintStyle: TextStyle(color: Colors.grey),
                                     border: InputBorder.none,
@@ -136,11 +136,11 @@ class SignInPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 20),
+                      const SizedBox(height: 20),
                       // sign in button with animation
                       FadeInUp(
-                        duration: Duration(milliseconds: 800),
-                        delay: Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 800),
+                        delay: const Duration(milliseconds: 200),
                         child: MaterialButton(
                           // call signIn function from auth_provider on button press
                           onPressed: () {
@@ -153,12 +153,12 @@ class SignInPage extends StatelessWidget {
                           },
                           height: 50,
                           minWidth: double.infinity,
-                          color: Color.fromARGB(255, 0, 180, 230),
+                          color: const Color.fromARGB(255, 0, 180, 230),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: Text(
+                          child: const Text(
                             'Sign In',
                             style: TextStyle(
                               color: Colors.white,
@@ -168,39 +168,37 @@ class SignInPage extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       // sign up navigation button with animation
                       FadeInUp(
-                        duration: Duration(milliseconds: 700),
-                        delay: Duration(milliseconds: 300),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              "Don't have an account yet?",
-                              style: TextStyle(
-                                color: Color.fromARGB(255, 16, 82, 105),
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            TextButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  _routeToSignUp(),
-                                ); //use custom page route with animation pag navigate sa signup page
-                              },
-                              child: Text(
-                                'Sign Up',
+                          duration: const Duration(milliseconds: 700),
+                          delay: const Duration(milliseconds: 300),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text(
+                                "Don't have an account yet?",
                                 style: TextStyle(
-                                  color: Color.fromARGB(255, 17, 195, 255),
+                                  color: Color.fromARGB(255, 16, 82, 105),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ),
-                          ],
-                        )
-                      ),
+                              TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    _routeToSignUp(),
+                                  ); //use custom page route with animation pag navigate sa signup page
+                                },
+                                child: const Text(
+                                  'Sign Up',
+                                  style: TextStyle(
+                                    color: Color.fromARGB(255, 17, 195, 255),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )),
                     ],
                   ),
                 ),

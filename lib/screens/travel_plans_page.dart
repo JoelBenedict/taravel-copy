@@ -16,10 +16,12 @@ class TravelPlansPage extends StatefulWidget {
 class _TravelPlansPageState extends State<TravelPlansPage> {
   final TextEditingController _tripNameController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  final TextEditingController _flightDetailsController = TextEditingController();
-  final TextEditingController _accommodationController = TextEditingController();
+  final TextEditingController _flightDetailsController =
+      TextEditingController();
+  final TextEditingController _accommodationController =
+      TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-  
+
   DateTimeRange? _selectedDateRange;
   bool _showAdditionalFields = false;
 
@@ -27,7 +29,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<TravelPlanProvider>(context, listen: false).fetchTravelPlans();
+      Provider.of<TravelPlanProvider>(context, listen: false)
+          .fetchTravelPlans();
     });
   }
 
@@ -77,37 +80,37 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
 
   void _saveTravelPlan() async {
     if (_tripNameController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a trip name'))
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Please enter a trip name')));
       return;
     }
-    
+
     if (_selectedDateRange == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please select a date range'))
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Please select a date range')));
       return;
     }
-    
+
     if (_locationController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a location'))
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Please enter a location')));
       return;
     }
-    
+
     try {
-      await Provider.of<TravelPlanProvider>(context, listen: false).addTravelPlan(
+      await Provider.of<TravelPlanProvider>(context, listen: false)
+          .addTravelPlan(
         _tripNameController.text,
         _selectedDateRange!.start,
         _selectedDateRange!.end,
         _locationController.text,
-        flightDetails: _showAdditionalFields ? _flightDetailsController.text : null,
-        accommodation: _showAdditionalFields ? _accommodationController.text : null,
+        flightDetails:
+            _showAdditionalFields ? _flightDetailsController.text : null,
+        accommodation:
+            _showAdditionalFields ? _accommodationController.text : null,
         notes: _showAdditionalFields ? _notesController.text : null,
       );
-      
+
       _tripNameController.clear();
       _locationController.clear();
       _flightDetailsController.clear();
@@ -117,28 +120,25 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
         _selectedDateRange = null;
         _showAdditionalFields = false;
       });
-      
+
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Travel plan created successfully!'))
-      );
+          SnackBar(content: Text('Travel plan created successfully!')));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error creating travel plan: $e'))
-      );
+          SnackBar(content: Text('Error creating travel plan: $e')));
     }
   }
 
   void _deleteTravelPlan(String planId) async {
     try {
-      await Provider.of<TravelPlanProvider>(context, listen: false).deleteTravelPlan(planId);
+      await Provider.of<TravelPlanProvider>(context, listen: false)
+          .deleteTravelPlan(planId);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Travel plan deleted successfully!'))
-      );
+          SnackBar(content: Text('Travel plan deleted successfully!')));
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error deleting travel plan: $e'))
-      );
+          SnackBar(content: Text('Error deleting travel plan: $e')));
     }
   }
 
@@ -149,12 +149,13 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
     _accommodationController.text = plan.accommodation ?? '';
     _notesController.text = plan.notes ?? '';
     setState(() {
-      _selectedDateRange = DateTimeRange(start: plan.startDate, end: plan.endDate);
-      _showAdditionalFields = plan.flightDetails != null || 
-                             plan.accommodation != null || 
-                             plan.notes != null;
+      _selectedDateRange =
+          DateTimeRange(start: plan.startDate, end: plan.endDate);
+      _showAdditionalFields = plan.flightDetails != null ||
+          plan.accommodation != null ||
+          plan.notes != null;
     });
-    
+
     _showCreatePlanBottomSheet(isEdit: true, planId: plan.id);
   }
 
@@ -169,7 +170,10 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
         builder: (context, setModalState) {
           return Padding(
             padding: EdgeInsets.fromLTRB(
-              20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20,
+              20,
+              20,
+              20,
+              MediaQuery.of(context).viewInsets.bottom + 20,
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -184,7 +188,6 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                   ),
                   SizedBox(height: 20),
-                  
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -213,7 +216,6 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                   ),
                   SizedBox(height: 12),
-                  
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -244,7 +246,9 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                             Text(
                               _formatDateRange(_selectedDateRange),
                               style: TextStyle(
-                                color: _selectedDateRange != null ? Colors.black : Colors.grey,
+                                color: _selectedDateRange != null
+                                    ? Colors.black
+                                    : Colors.grey,
                               ),
                             ),
                           ],
@@ -253,7 +257,6 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                   ),
                   SizedBox(height: 12),
-                  
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -282,7 +285,6 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                   ),
                   SizedBox(height: 12),
-                  
                   GestureDetector(
                     onTap: () {
                       setModalState(() {
@@ -310,10 +312,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                       ],
                     ),
                   ),
-                  
                   if (_showAdditionalFields) ...[
                     SizedBox(height: 12),
-                    
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -341,9 +341,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                         ),
                       ),
                     ),
-                    
                     SizedBox(height: 12),
-                    
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -371,9 +369,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                         ),
                       ),
                     ),
-                    
                     SizedBox(height: 12),
-                    
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -406,9 +402,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                       ),
                     ),
                   ],
-                  
                   SizedBox(height: 20),
-                  
                   MaterialButton(
                     onPressed: _saveTravelPlan,
                     height: 50,
@@ -487,7 +481,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                           ),
                         );
                       }
-                      
+
                       if (travelPlanProvider.travelPlans.isEmpty) {
                         return Center(
                           child: Column(
@@ -518,14 +512,16 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                           ),
                         );
                       }
-                      
+
                       return ListView.builder(
                         itemCount: travelPlanProvider.travelPlans.length,
                         itemBuilder: (context, index) {
                           final plan = travelPlanProvider.travelPlans[index];
-                          final startDate = DateFormat('MMM d, yyyy').format(plan.startDate);
-                          final endDate = DateFormat('MMM d, yyyy').format(plan.endDate);
-                          
+                          final startDate =
+                              DateFormat('MMM d, yyyy').format(plan.startDate);
+                          final endDate =
+                              DateFormat('MMM d, yyyy').format(plan.endDate);
+
                           return Container(
                             margin: EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
@@ -565,7 +561,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                                     IconButton(
                                       icon: Icon(
                                         Icons.edit,
-                                        color: Color.fromRGBO(53, 214, 237, 1.000),
+                                        color:
+                                            Color.fromRGBO(53, 214, 237, 1.000),
                                       ),
                                       onPressed: () => _editTravelPlan(plan),
                                     ),
@@ -575,7 +572,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                                         Icons.delete,
                                         color: Colors.redAccent,
                                       ),
-                                      onPressed: () => _deleteTravelPlan(plan.id),
+                                      onPressed: () =>
+                                          _deleteTravelPlan(plan.id),
                                     ),
                                 ],
                               ),

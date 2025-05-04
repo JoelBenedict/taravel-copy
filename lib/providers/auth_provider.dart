@@ -74,4 +74,15 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
     return message;
   }
+
+  Future<void> updateUserPreferences({
+    required List<String> travelStyles,
+    required List<String> interests,
+  }) async {
+    await authService.updateUserPreferences(
+      travelStyles: travelStyles,
+      interests: interests,
+    );
+    notifyListeners();
+  }
 }

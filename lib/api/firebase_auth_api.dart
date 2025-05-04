@@ -31,11 +31,11 @@ class FirebaseAuthAPI {
           .collection('users')
           .where('userName', isEqualTo: userName)
           .get();
-      
+
       if (usernameSnapshot.docs.isNotEmpty) {
         return "Username already taken";
       }
-      
+
       UserCredential credential = await auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
@@ -62,11 +62,10 @@ class FirebaseAuthAPI {
   Future<String?> getEmailByUserName(String userName) async {
     // find the email with given username in signin in the firestore db
     try {
-      QuerySnapshot snapshot =
-          await db
-              .collection('users')
-              .where('userName', isEqualTo: userName)
-              .get();
+      QuerySnapshot snapshot = await db
+          .collection('users')
+          .where('userName', isEqualTo: userName)
+          .get();
 
       if (snapshot.docs.isEmpty) {
         return null;
@@ -76,6 +75,23 @@ class FirebaseAuthAPI {
       return snapshot.docs.first['email'] as String;
     } catch (e) {
       return null;
+    }
+  }
+
+  // update user preferences in db
+  Future<void> updateUserPreferences({
+    required List<String> travelStyles,
+    required List<String> interests,
+  }) async {
+    try {
+      if (auth.currentUser == null) return;
+
+      await db.collection('users').doc(auth.currentUser!.uid).update({
+        'travelStyles': travelStyles,
+        'interests': interests,
+      });
+    } catch (e) {
+      throw e;
     }
   }
 }
