@@ -13,6 +13,7 @@ class SignInPage extends StatelessWidget {
     final authProvider = Provider.of<AuthProvider>(context);
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
@@ -28,22 +29,23 @@ class SignInPage extends StatelessWidget {
             ],
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // add logo with fade down animation using animation_do
-            FadeInDown(
-              duration: const Duration(milliseconds: 800),
-              child: Image.asset(
-                'assets/images/taravel_logo.png',
-                fit: BoxFit.fitWidth,
-                height: 200,
-                width: 200,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // add logo with fade down animation using animation_do
+              FadeInDown(
+                duration: const Duration(milliseconds: 800),
+                child: Image.asset(
+                  'assets/images/taravel_logo.png',
+                  fit: BoxFit.fitWidth,
+                  height: 200,
+                  width: 200,
+                ),
               ),
-            ),
-            // login container
-            Expanded(
-              child: Container(
+              // login container
+              Container(
+                height: MediaQuery.of(context).size.height * 0.6,
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
@@ -203,8 +205,8 @@ class SignInPage extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
