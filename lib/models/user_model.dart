@@ -4,7 +4,7 @@ class TaravelUser {
   String? lastName;
   String? email;
   String? userName;
-  String phoneNumber;
+  String? phoneNumber;
   List<Map<String, dynamic>> interests = [];
   List<Map<String, dynamic>> travelStyles = [];
   int notificationGap;
