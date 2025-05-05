@@ -604,7 +604,6 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
         backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000),
-        elevation: 2,
         actions: [
           StreamBuilder<QuerySnapshot>(
             stream: userStream,
@@ -790,14 +789,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           // Header of the Infos
                           Row(
                             children: [
-                              Icon(Icons.person, color: Colors.blue[800]),
+                              Icon(Icons.person, color: const Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Personal Information',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue[800],
+                                  color: const Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
@@ -859,14 +858,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           // Header for the notification eme
                           Row(
                             children: [
-                              Icon(Icons.notifications, color: Colors.blue[800]),
+                              Icon(Icons.notifications, color: const Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Notification Settings',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.blue[800],
+                                  color: const Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
@@ -893,7 +892,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 child: Icon(
                                   Icons.notifications_active,
-                                  color: Colors.blue[700],
+                                  color: const Color.fromARGB(255, 37, 137, 152),
                                   size: 28,
                                 ),
                               ),
@@ -930,7 +929,7 @@ class _ProfilePageState extends State<ProfilePage> {
           label,
           style: TextStyle(
               fontSize: 14,
-              color: Colors.blue[800],
+              color: const Color.fromARGB(255, 37, 137, 152),
               fontWeight: FontWeight.w500),
         ),
 
@@ -986,7 +985,7 @@ class _ProfilePageState extends State<ProfilePage> {
           label,
           style: TextStyle(
               fontSize: 14,
-              color: Colors.blue[800],
+              color: const Color.fromARGB(255, 37, 137, 152),
               fontWeight: FontWeight.w500),
         ),
 
