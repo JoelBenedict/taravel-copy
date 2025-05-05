@@ -1,7 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pw_validator/Resource/MyColors.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:travel_planning_app/providers/user_provider.dart';
 import '../common/drawer.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -10,35 +14,39 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  // Sample user data
-  Map<String, dynamic> userData = {
-    'firstName': 'Nathaniel',
-    'lastName': 'Cunanan',
-    'username': 'nscunanan',
-    'phoneNumber': '09451483359',
-    'email': 'nath@gmail.com',
-    'interests': ['Hiking', 'Photography', 'Local Cuisine'],
-    'travelStyles': ['Adventure', 'Budget', 'Cultural'],
-    'notificationGap': 3, // days before travel date
-  };
-
-  File? imageFile;
-  bool _isEditing = false;
+  File? imageFile; // Temporary storage for the local image file
+  bool _isEditing = false; // Kung in edit mode ba or not
   late TextEditingController _firstNameController; // Controller for firstName
   late TextEditingController _lastNameController; // Controller for lastName
   late TextEditingController _phoneController; // Controller for phoneNumber
-  late TextEditingController
-      _notificationGapController; // Controller for notifGap (how many days kineme)
+  late TextEditingController _notificationGapController; // Controller for notifGap (how many days kineme)
 
   // Initialize each controller with the value galing sa userData
   @override
   void initState() {
     super.initState();
-    _firstNameController = TextEditingController(text: userData['firstName']);
-    _lastNameController = TextEditingController(text: userData['lastName']);
-    _phoneController = TextEditingController(text: userData['phoneNumber']);
-    _notificationGapController =
-        TextEditingController(text: userData['notificationGap'].toString());
+    // Initializing text controllers
+    _firstNameController = TextEditingController();
+    _lastNameController = TextEditingController();
+    _phoneController = TextEditingController();
+    _notificationGapController = TextEditingController();
+
+    // Get current user ID and set it in the provider
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null) {
+      // Using microtask to avoid calling setState during build
+      // Future.microtask: https://api.flutter.dev/flutter/dart-async/Future/Future.microtask.html
+      // In a short explanation: First finish whatever flutter is doing first, then set the user ID and start loading data"
+      
+      // https://stackoverflow.com/questions/63070121/what-is-the-difference-in-calling-future-and-future-microtask-in-flutter
+      Future.microtask(() {
+        // setUserId: https://firebase.flutter.dev/docs/analytics/userid/
+        // in the Provider!
+        // https://stackoverflow.com/questions/73408146/how-to-set-user-id-and-propeties-in-firebase-analytics-flutter
+        context.read<UserProvider>().setUserId(currentUser.uid);
+        print("User ID: ${currentUser.uid}");
+      });
+    }
   }
 
   // Disposing to prevent any leaks sa pipe, emeee sa memory
@@ -138,38 +146,47 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // Method to save edited user data
-  void _saveUserData() {
-    // Setting each field with the latest input
-    setState(() {
-      userData['firstName'] = _firstNameController.text;
-      userData['lastName'] = _lastNameController.text;
-      userData['phoneNumber'] = _phoneController.text;
-      // tryParse: https://api.flutter.dev/flutter/dart-core/int/tryParse.html
-      userData['notificationGap'] =
-          int.tryParse(_notificationGapController.text) ?? 3;
-      _isEditing = false;
-    });
+  void _saveUserData(Map<String, dynamic> userData) async {
+    try {
+      final userProvider = context.read<UserProvider>();
+      
+      // Update user data in Firestore
+      await userProvider.updateUserField('firstName', _firstNameController.text);
+      await userProvider.updateUserField('lastName', _lastNameController.text);
+      await userProvider.updateUserField('phoneNumber', _phoneController.text);
+      await userProvider.updateUserField(
+          // // tryParse: https://api.flutter.dev/flutter/dart-core/int/tryParse.html
+          'notificationGap', int.tryParse(_notificationGapController.text) ?? 3);
+      
+      setState(() {
+        _isEditing = false;
+      });
 
-    // Show a snackbar for the user to know that editing is done
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            Icon(Icons.check_circle, color: Colors.white),
-            SizedBox(width: 12),
-            Text('Profile updated successfully!'),
-          ],
-        ),
+      // Show a snackbar for the user to know that editing is done
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.white),
+              SizedBox(width: 12),
+              Text('Profile updated successfully!'),
+            ],
+          ),
 
-        // Adding Design for the snackBar
-        backgroundColor: const Color.fromARGB(255, 37, 137, 152),
-        duration: Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
+          // Adding Design for the snackBar
+          backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+          duration: Duration(seconds: 3),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update profile: $e')),
+      );
+    }
   }
 
 // Method to show dialog for adding new interest
@@ -236,13 +253,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
             // Button to add interest
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 // If there's a text, and it's not just spaces,
                 // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
                 if (interestController.text.trim().isNotEmpty) {
-                  setState(() {
-                    userData['interests'].add(interestController.text.trim());
-                  });
+                  final newInterest = interestController.text.trim();
+                  await context.read<UserProvider>().addInterest(newInterest);
                 }
                 Navigator.of(context).pop();
               },
@@ -327,13 +343,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
             // Button to add interest
             ElevatedButton(
-              onPressed: () {
+              onPressed: () async {
                 // If there's a text, and it's not just spaces,
                 // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
                 if (styleController.text.trim().isNotEmpty) {
-                  setState(() {
-                    userData['travelStyles'].add(styleController.text.trim());
-                  });
+                  final newStyle = styleController.text.trim();
+                  await context.read<UserProvider>().addTravelStyle(newStyle);
                 }
                 Navigator.of(context).pop();
               },
@@ -356,7 +371,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // Widget to display user interests
-  Widget _buildInterestsList() {
+  Widget _buildInterestsList(List<dynamic> interests) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -384,7 +399,7 @@ class _ProfilePageState extends State<ProfilePage> {
           runSpacing: 8,
           children: List.generate(
             // Creates a list of Chip Widgets
-            userData['interests'].length,
+            interests.length,
             // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
 
             (index) => Chip(
@@ -403,7 +418,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
 
               label: Text(
-                userData['interests'][index],
+                interests[index],
                 style: TextStyle(
                   color: const Color.fromARGB(255, 37, 137, 152),
                   fontWeight: FontWeight.w500,
@@ -423,10 +438,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     )
                   : null,
               onDeleted: _isEditing
-                  ? () {
-                      setState(() {
-                        userData['interests'].removeAt(index);
-                      });
+                  ? () async {
+                      final interest = interests[index];
+                      await context.read<UserProvider>().removeInterest(interest);
                     }
                   : null,
             ),
@@ -467,7 +481,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   // Widget to display travel styles
-  Widget _buildTravelStylesList() {
+  Widget _buildTravelStylesList(List<dynamic> travelStyles) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -494,7 +508,7 @@ class _ProfilePageState extends State<ProfilePage> {
           runSpacing: 8,
           children: List.generate(
             // Creates a list of Chip Widgets
-            userData['travelStyles'].length,
+            travelStyles.length,
             // Chip: https://api.flutter.dev/flutter/material/Chip-class.html
 
             (index) => Chip(
@@ -513,7 +527,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
 
               label: Text(
-                userData['travelStyles'][index],
+                travelStyles[index],
                 style: TextStyle(
                   color: const Color.fromARGB(255, 37, 137, 152),
                   fontWeight: FontWeight.w500,
@@ -532,11 +546,10 @@ class _ProfilePageState extends State<ProfilePage> {
                           Icon(Icons.close, size: 16, color: Colors.red[700]),
                     )
                   : null,
-              onDeleted: _isEditing
-                  ? () {
-                      setState(() {
-                        userData['travelStyles'].removeAt(index);
-                      });
+                  onDeleted: _isEditing
+                  ? () async {
+                      final style = travelStyles[index];
+                      await context.read<UserProvider>().removeTravelStyle(style);
                     }
                   : null,
             ),
@@ -578,10 +591,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Get the user stream from the provider
+    Stream<QuerySnapshot> userStream = context.watch<UserProvider>().user;
+    // Yung watch method, pinarerebuild nya yung widgets whenver there are streap updates
+
     return Scaffold(
-      // APPBAR
       appBar: AppBar(
-        // Title
         title: Text(
           'Profile Page',
           style: TextStyle(
@@ -590,256 +605,309 @@ class _ProfilePageState extends State<ProfilePage> {
         ),
         backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000),
         elevation: 2,
-
         actions: [
-          // Upper Right Icon to know if the profile fage is editable or not.
-          IconButton(
-            icon: Icon(_isEditing ? Icons.save_rounded : Icons.edit_rounded),
-            onPressed: () {
-              if (_isEditing) {
-                _saveUserData();
-              } else {
-                setState(() {
-                  _isEditing = true;
-                });
+          StreamBuilder<QuerySnapshot>(
+            stream: userStream,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
+                return SizedBox();
               }
+              // Upper Right Icon to know if the profile fage is editable or not.
+              return IconButton(
+                icon: Icon(_isEditing ? Icons.save_rounded : Icons.edit_rounded),
+                onPressed: () {
+                  if (_isEditing) {
+                    // If in edit mode, save the data
+                    if (snapshot.data!.docs.isNotEmpty) {
+                      final userData = snapshot.data!.docs.first.data() as Map<String, dynamic>;
+                      _saveUserData(userData);
+                    }
+                  } else {
+                    // Enter edit mode slayy
+                    setState(() {
+                      _isEditing = true;
+                    });
+                  }
+                },
+                tooltip: _isEditing ? 'Save Profile' : 'Edit Profile', // // To show kung para san yung button
+              );
             },
-            tooltip: _isEditing
-                ? 'Save Profile'
-                : 'Edit Profile', // To show kung para san yung button
           ),
         ],
       ),
 
       drawer: const DrawerComponent(),
       // BODY
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Icon for Profile Picture
-            Container(
-              // Gradienting the background of the AVATAR
+      body: StreamBuilder<QuerySnapshot>(
+        stream: userStream,
+        builder: (context, snapshot) {
+          // Handling sa Stream States
+          // Error Found
+          if (snapshot.hasError) {
+            return Center(child: Text("Error encountered! ${snapshot.error}"));
+            // Loading kineme
+          } else if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+            // Empty
+          } else if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No User Data Found"));
+          }
+
+          // Get the user data from the first document
+          final doc = snapshot.data!.docs.first;
+          final userData = doc.data() as Map<String, dynamic>;
+          
+          // Set text controller values
+          _firstNameController.text = userData['firstName'] ?? '';
+          _lastNameController.text = userData['lastName'] ?? '';
+          _phoneController.text = userData['phoneNumber'] ?? '';
+          _notificationGapController.text = (userData['notificationGap'] ?? 3).toString();
+          
+          // Get profile image if available
+          String? profileImageUrl = userData['profileImageUrl']; // To be followed since wala pa namang pinapasa
+          
+          // Get interests and travel styles
+          List<dynamic> interests = userData['interests'] ?? [];
+          List<dynamic> travelStyles = userData['travelStyles'] ?? [];
+
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                // Icon for Profile Picture
+                Container(
+                  // Gradienting the background of the AVATAR
               // https://stackoverflow.com/questions/50412484/gradient-background-on-flutter-appbar
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  colors: [
-                    const Color.fromRGBO(53, 214, 237, 1.000),
-                    const Color.fromRGBO(101, 221, 239, 1.000),
-                    const Color.fromRGBO(122, 229, 245, 1.000),
-                    const Color.fromRGBO(151, 235, 244, 1.000),
-                    const Color.fromRGBO(201, 246, 255, 1.000),
-                  ],
-                ),
-              ),
-
-              padding: EdgeInsets.symmetric(vertical: 32),
-
-              // AVATAR IN THE MIDDLE
-              child: Center(
-                child: Stack(
-                  children: [
-                    GestureDetector(
-                      // onTap, give the user the option to select image, or take image.
-                      onTap: _isEditing ? _showImagePickerOptions : null,
-                      // CircleAvatar: https://api.flutter.dev/flutter/material/CircleAvatar-class.html
-                      child: CircleAvatar(
-                        radius: 60,
-                        backgroundColor: Colors.white,
-                        // if merong image, set it, otherwise, set it to null
-                        backgroundImage:
-                            imageFile != null ? FileImage(imageFile!) : null,
-
-                        // if imageFile == null, just put initials inside the circle
-                        child: imageFile == null
-                            ? Text(
-                                '${userData['firstName'][0]}${userData['lastName'][0]}',
-                                style: TextStyle(
-                                  fontSize: 40,
-                                  color:
-                                      const Color.fromRGBO(53, 214, 237, 1.000),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              )
-                            : null,
-                      ),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      colors: [
+                        const Color.fromRGBO(53, 214, 237, 1.000),
+                        const Color.fromRGBO(101, 221, 239, 1.000),
+                        const Color.fromRGBO(122, 229, 245, 1.000),
+                        const Color.fromRGBO(151, 235, 244, 1.000),
+                        const Color.fromRGBO(201, 246, 255, 1.000),
+                      ],
                     ),
+                  ),
 
-                    // If Editing, create a small icon of camera
-                    if (_isEditing)
-                      // Positioned: https://api.flutter.dev/flutter/widgets/Positioned-class.html
-                      Positioned(
-                        right: 0,
-                        bottom: 0,
+                  padding: EdgeInsets.symmetric(vertical: 32),
 
-                        // Container for the Icon Button
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 70, 164, 183),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black38,
-                                blurRadius: 6,
-                                offset: Offset(0, 2),
+                  // AVATAR IN THE MIDDLE
+                  child: Center(
+                    child: Stack(
+                      children: [
+                        GestureDetector(
+                          // onTap, give the user the option to select image, or take image.
+                          onTap: _isEditing ? _showImagePickerOptions : null,
+                          // CircleAvatar: https://api.flutter.dev/flutter/material/CircleAvatar-class.html
+                          child: CircleAvatar(
+                            radius: 60,
+                            backgroundColor: Colors.white,
+
+                            // if merong profileImage, set it, otherwise, check if may imageFile
+                            backgroundImage: profileImageUrl != null
+                                // NetworkImage: https://api.flutter.dev/flutter/painting/NetworkImage-class.html
+                                // Used for loading images from a remote URL
+                                ? NetworkImage(profileImageUrl)
+                                // if may imageFile, set it, otherwise, set it to null
+                                : (imageFile != null ? FileImage(imageFile!) : null) as ImageProvider?,
+
+                                // casting of as ImageProvider? since the backgroundImage property expects an ImageProvider
+                                // With the conditions, it can be a networkImage, fileImage, or null
+                                // This cast tells the dart compiler na kung anuman ung result of this expression, 
+                                // it will treated as ImageProvider
+
+                            // if imageFile == null, just put initials inside the circle
+                            child: profileImageUrl == null && imageFile == null
+                                ? Text(
+                                    userData['firstName'] != null && userData['lastName'] != null
+                                        ? '${userData['firstName'][0]}${userData['lastName'][0]}'
+                                        : '',
+                                    style: TextStyle(
+                                      fontSize: 40,
+                                      color: const Color.fromRGBO(53, 214, 237, 1.000),
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                        ),
+
+                        // If Editing, create a small icon of camera
+                        if (_isEditing)
+                          // Positioned: https://api.flutter.dev/flutter/widgets/Positioned-class.html
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+
+                            // Container for the Icon Button
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color.fromARGB(255, 70, 164, 183),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+
+                              // IconButton for camera
+                              child: IconButton(
+                                icon: Icon(Icons.camera_alt),
+                                color: Colors.white,
+                                iconSize: 20,
+                                padding: EdgeInsets.all(8),
+                                constraints: BoxConstraints(),
+                                onPressed: _showImagePickerOptions,
+                                tooltip: "Set profile picture",
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // User details section
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  // Card: https://api.flutter.dev/flutter/material/Card-class.html
+                  child: Card(
+                    elevation: 4,
+                    shadowColor: Colors.black26,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Header of the Infos
+                          Row(
+                            children: [
+                              Icon(Icons.person, color: Colors.blue[800]),
+                              SizedBox(width: 10),
+                              Text(
+                                'Personal Information',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue[800],
+                                ),
                               ),
                             ],
                           ),
 
-                          // IconButton for camera
-                          child: IconButton(
-                            icon: Icon(Icons.camera_alt),
-                            color: Colors.white,
-                            iconSize: 20,
-                            padding: EdgeInsets.all(8),
-                            constraints: BoxConstraints(),
-                            onPressed: _showImagePickerOptions,
-                            tooltip: "Set profile picture",
+                          SizedBox(height: 20),
+
+                          // First Name and Last Name row
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildEditableField(
+                                  'First Name',
+                                  _firstNameController,
+                                  enabled: _isEditing,
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Expanded(
+                                child: _buildEditableField(
+                                  'Last Name',
+                                  _lastNameController,
+                                  enabled: _isEditing,
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
 
-            // User details section
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              // Card: https://api.flutter.dev/flutter/material/Card-class.html
-              child: Card(
-                elevation: 4,
-                shadowColor: Colors.black26,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header of the Infos
-                      Row(
-                        children: [
-                          Icon(Icons.person, color: Colors.blue[800]),
-                          SizedBox(width: 10),
-                          Text(
-                            'Personal Information',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue[800],
-                            ),
+                          SizedBox(height: 20),
+
+                          // Username (not editable)
+                          _buildNotEditableField('Username', userData['userName'] ?? ''),
+                          SizedBox(height: 20),
+
+                          // Phone Number
+                          _buildEditableField(
+                            'Phone Number',
+                            _phoneController,
+                            enabled: _isEditing,
                           ),
-                        ],
-                      ),
+                          SizedBox(height: 20),
 
-                      SizedBox(height: 20),
+                          // Email (non-editable)
+                          _buildNotEditableField('Email', userData['email'] ?? ''),
+                          
+                          // Divider : https://api.flutter.dev/flutter/material/Divider-class.html
+                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
+                          
+                          // Interests section
+                          _buildInterestsList(interests),
 
-                      // First Name and Last Name row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildEditableField(
-                              'First Name',
-                              _firstNameController,
-                              enabled: _isEditing,
-                            ),
+                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
+
+                          // Travel Styles section
+                          _buildTravelStylesList(travelStyles),
+
+                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
+
+                          // Header for the notification eme
+                          Row(
+                            children: [
+                              Icon(Icons.notifications, color: Colors.blue[800]),
+                              SizedBox(width: 10),
+                              Text(
+                                'Notification Settings',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue[800],
+                                ),
+                              ),
+                            ],
                           ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            child: _buildEditableField(
-                              'Last Name',
-                              _lastNameController,
-                              enabled: _isEditing,
-                            ),
-                          ),
-                        ],
-                      ),
 
-                      SizedBox(height: 20),
-
-                      // Username (not editable)
-                      _buildNotEditableField('Username', userData['username']),
-                      SizedBox(height: 20),
-
-                      // Phone Number
-                      _buildEditableField(
-                        'Phone Number',
-                        _phoneController,
-                        enabled: _isEditing,
-                      ),
-                      SizedBox(height: 20),
-
-                      // Email (non-editable)
-                      _buildNotEditableField('Email', userData['email']),
-
-                      Divider(
-                          height: 40, thickness: 1, color: Colors.grey[200]),
-
-                      // Interests section
-                      _buildInterestsList(),
-
-                      Divider(
-                          height: 40, thickness: 1, color: Colors.grey[200]),
-
-                      // Travel Styles section
-                      _buildTravelStylesList(),
-
-                      Divider(
-                          height: 40, thickness: 1, color: Colors.grey[200]),
-
-                      // Header for the notification eme
-                      Row(
-                        children: [
-                          Icon(Icons.notifications, color: Colors.blue[800]),
-                          SizedBox(width: 10),
-                          Text(
-                            'Notification Settings',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue[800],
-                            ),
+                          SizedBox(height: 20),
+                          
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _buildEditableField(
+                                  'Days before travel to notify',
+                                  _notificationGapController,
+                                  enabled: _isEditing,
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Container(
+                                padding: EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.blue[50],
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.notifications_active,
+                                  color: Colors.blue[700],
+                                  size: 28,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-
-                      SizedBox(height: 20),
-
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildEditableField(
-                              'Days before travel to notify',
-                              _notificationGapController,
-                              enabled: _isEditing,
-                              keyboardType: TextInputType.number,
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Container(
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.blue[50],
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Icon(
-                              Icons.notifications_active,
-                              color: Colors.blue[700],
-                              size: 28,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

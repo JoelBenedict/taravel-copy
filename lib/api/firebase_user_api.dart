@@ -8,7 +8,7 @@ class FirebaseUserAPI {
   // Getting user data stream
   Stream<QuerySnapshot> getUserData(String userId) {
     return db.collection('users')
-        .where('userId', isEqualTo: userId)
+        .where(FieldPath.documentId, isEqualTo: userId)
         .snapshots();
   }
 
