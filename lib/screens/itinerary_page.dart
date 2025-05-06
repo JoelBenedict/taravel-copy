@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/models/travel_plan_model.dart';
@@ -7,7 +8,7 @@ import 'package:uuid/uuid.dart';
 
 class ItineraryPage extends StatefulWidget {
   final String travelPlanId;
-  
+
   const ItineraryPage({
     Key? key,
     required this.travelPlanId,
@@ -23,10 +24,13 @@ class _ItineraryPageState extends State<ItineraryPage> {
   int _selectedDateIndex = 0;
   bool _isLoading = true;
   bool _isEditing = false;
-  
-  final TextEditingController _activityTitleController = TextEditingController();
-  final TextEditingController _activityLocationController = TextEditingController();
-  final TextEditingController _activityNotesController = TextEditingController();
+
+  final TextEditingController _activityTitleController =
+      TextEditingController();
+  final TextEditingController _activityLocationController =
+      TextEditingController();
+  final TextEditingController _activityNotesController =
+      TextEditingController();
   TimeOfDay? _activityStartTime;
   TimeOfDay? _activityEndTime;
   Activity? _editingActivity;
@@ -36,7 +40,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
     super.initState();
     _loadTravelPlan();
   }
-  
+
   @override
   void dispose() {
     _activityTitleController.dispose();
@@ -44,54 +48,55 @@ class _ItineraryPageState extends State<ItineraryPage> {
     _activityNotesController.dispose();
     super.dispose();
   }
-  
+
   void _loadTravelPlan() async {
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       final provider = Provider.of<TravelPlanProvider>(context, listen: false);
       if (provider.travelPlans.isEmpty) {
         await provider.fetchTravelPlans();
       }
-      
+
       final travelPlan = provider.travelPlans.firstWhere(
         (plan) => plan.id == widget.travelPlanId,
       );
-      
+
       final dates = <DateTime>[];
       final start = travelPlan.startDate;
       final end = travelPlan.endDate;
-      
-      for (var date = start; !date.isAfter(end); date = date.add(Duration(days: 1))) {
+
+      for (var date = start;
+          !date.isAfter(end);
+          date = date.add(Duration(days: 1))) {
         dates.add(DateTime(date.year, date.month, date.day));
       }
-      
+
       setState(() {
         _travelPlan = travelPlan;
         _travelDates = dates;
         _isLoading = false;
       });
-      
     } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading travel plan: $e')),
       );
     }
   }
-  
+
   Itinerary _getOrCreateItinerary() {
     final selectedDate = _travelDates[_selectedDateIndex];
-    
+
     if (_travelPlan.itineraries == null) {
       _travelPlan.itineraries = [];
     }
-    
+
     final existingItinerary = _travelPlan.itineraries!.firstWhere(
       (itinerary) => isSameDay(itinerary.date, selectedDate),
       orElse: () => Itinerary(
@@ -100,18 +105,18 @@ class _ItineraryPageState extends State<ItineraryPage> {
         activities: [],
       ),
     );
-    
+
     if (!_travelPlan.itineraries!.any((i) => i.id == existingItinerary.id)) {
       _travelPlan.itineraries!.add(existingItinerary);
     }
-    
+
     return existingItinerary;
   }
-  
+
   bool isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
-  
+
   void _addActivity() {
     setState(() {
       _isEditing = true;
@@ -122,10 +127,10 @@ class _ItineraryPageState extends State<ItineraryPage> {
       _activityStartTime = null;
       _activityEndTime = null;
     });
-    
+
     _showActivityBottomSheet();
   }
-  
+
   void _editActivity(Activity activity) {
     setState(() {
       _isEditing = true;
@@ -136,10 +141,10 @@ class _ItineraryPageState extends State<ItineraryPage> {
       _activityStartTime = activity.startTime;
       _activityEndTime = activity.endTime;
     });
-    
+
     _showActivityBottomSheet();
   }
-  
+
   void _deleteActivity(Activity activity) {
     showDialog(
       context: context,
@@ -162,17 +167,17 @@ class _ItineraryPageState extends State<ItineraryPage> {
       ),
     );
   }
-  
+
   void _performActivityDeletion(Activity activity) async {
     try {
       final itinerary = _getOrCreateItinerary();
       itinerary.activities.removeWhere((a) => a.id == activity.id);
-      
+
       await Provider.of<TravelPlanProvider>(context, listen: false)
           .saveItinerary(widget.travelPlanId, itinerary);
-      
+
       _loadTravelPlan();
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Activity deleted successfully')),
       );
@@ -182,7 +187,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
       );
     }
   }
-  
+
   void _saveActivity() async {
     if (_activityTitleController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -190,23 +195,26 @@ class _ItineraryPageState extends State<ItineraryPage> {
       );
       return;
     }
-    
+
     try {
       final itinerary = _getOrCreateItinerary();
-      
+
       final activity = Activity(
         id: _editingActivity?.id ?? const Uuid().v4(),
         title: _activityTitleController.text,
-        location: _activityLocationController.text.isEmpty 
-            ? null : _activityLocationController.text,
+        location: _activityLocationController.text.isEmpty
+            ? null
+            : _activityLocationController.text,
         startTime: _activityStartTime,
         endTime: _activityEndTime,
-        notes: _activityNotesController.text.isEmpty 
-            ? null : _activityNotesController.text,
+        notes: _activityNotesController.text.isEmpty
+            ? null
+            : _activityNotesController.text,
       );
-      
+
       if (_editingActivity != null) {
-        final index = itinerary.activities.indexWhere((a) => a.id == activity.id);
+        final index =
+            itinerary.activities.indexWhere((a) => a.id == activity.id);
         if (index != -1) {
           itinerary.activities[index] = activity;
         } else {
@@ -215,18 +223,19 @@ class _ItineraryPageState extends State<ItineraryPage> {
       } else {
         itinerary.activities.add(activity);
       }
-      
+
       itinerary.activities.sort((a, b) {
         if (a.startTime == null && b.startTime == null) return 0;
         if (a.startTime == null) return 1;
         if (b.startTime == null) return -1;
-        return a.startTime!.hour * 60 + a.startTime!.minute - 
-               (b.startTime!.hour * 60 + b.startTime!.minute);
+        return a.startTime!.hour * 60 +
+            a.startTime!.minute -
+            (b.startTime!.hour * 60 + b.startTime!.minute);
       });
-      
+
       await Provider.of<TravelPlanProvider>(context, listen: false)
           .saveItinerary(widget.travelPlanId, itinerary);
-      
+
       _activityTitleController.clear();
       _activityLocationController.clear();
       _activityNotesController.clear();
@@ -235,11 +244,11 @@ class _ItineraryPageState extends State<ItineraryPage> {
         _activityEndTime = null;
         _isEditing = false;
       });
-      
+
       Navigator.pop(context);
-      
+
       _loadTravelPlan();
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Activity saved successfully')),
       );
@@ -249,12 +258,13 @@ class _ItineraryPageState extends State<ItineraryPage> {
       );
     }
   }
-  
-  Future<void> _selectTime(BuildContext context, bool isStartTime, StateSetter setModalState) async {
-    final initialTime = isStartTime 
-        ? _activityStartTime ?? TimeOfDay.now() 
+
+  Future<void> _selectTime(
+      BuildContext context, bool isStartTime, StateSetter setModalState) async {
+    final initialTime = isStartTime
+        ? _activityStartTime ?? TimeOfDay.now()
         : _activityEndTime ?? TimeOfDay.now();
-    
+
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: initialTime,
@@ -269,7 +279,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
         );
       },
     );
-    
+
     if (pickedTime != null) {
       setState(() {
         if (isStartTime) {
@@ -278,7 +288,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
           _activityEndTime = pickedTime;
         }
       });
-      
+
       setModalState(() {
         if (isStartTime) {
           _activityStartTime = pickedTime;
@@ -288,7 +298,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
       });
     }
   }
-  
+
   void _showActivityBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -301,14 +311,19 @@ class _ItineraryPageState extends State<ItineraryPage> {
           builder: (context, setModalState) {
             return Padding(
               padding: EdgeInsets.fromLTRB(
-                20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20,
+                20,
+                20,
+                20,
+                MediaQuery.of(context).viewInsets.bottom + 20,
               ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _editingActivity == null ? "Add Activity" : "Edit Activity",
+                      _editingActivity == null
+                          ? "Add Activity"
+                          : "Edit Activity",
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -316,7 +331,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       ),
                     ),
                     SizedBox(height: 20),
-                    
+
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -345,7 +360,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       ),
                     ),
                     SizedBox(height: 12),
-                    
+
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -374,7 +389,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       ),
                     ),
                     SizedBox(height: 12),
-                    
+
                     Row(
                       children: [
                         // Start time
@@ -393,14 +408,16 @@ class _ItineraryPageState extends State<ItineraryPage> {
                               ],
                             ),
                             child: InkWell(
-                              onTap: () => _selectTime(context, true, setModalState),
+                              onTap: () =>
+                                  _selectTime(context, true, setModalState),
                               child: Padding(
                                 padding: EdgeInsets.all(15),
                                 child: Row(
                                   children: [
                                     Icon(
                                       Icons.access_time,
-                                      color: Color.fromRGBO(53, 214, 237, 1.000),
+                                      color:
+                                          Color.fromRGBO(53, 214, 237, 1.000),
                                     ),
                                     SizedBox(width: 10),
                                     Text(
@@ -435,14 +452,16 @@ class _ItineraryPageState extends State<ItineraryPage> {
                               ],
                             ),
                             child: InkWell(
-                              onTap: () => _selectTime(context, false, setModalState),
+                              onTap: () =>
+                                  _selectTime(context, false, setModalState),
                               child: Padding(
                                 padding: EdgeInsets.all(15),
                                 child: Row(
                                   children: [
                                     Icon(
                                       Icons.access_time,
-                                      color: Color.fromRGBO(53, 214, 237, 1.000),
+                                      color:
+                                          Color.fromRGBO(53, 214, 237, 1.000),
                                     ),
                                     SizedBox(width: 10),
                                     Text(
@@ -464,7 +483,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       ],
                     ),
                     SizedBox(height: 12),
-                    
+
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -497,7 +516,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
                       ),
                     ),
                     SizedBox(height: 20),
-                    
+
                     // Save button
                     MaterialButton(
                       onPressed: _saveActivity,
@@ -531,9 +550,55 @@ class _ItineraryPageState extends State<ItineraryPage> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(
-          title: Text("Itinerary"),
-          backgroundColor: Color.fromRGBO(53, 214, 237, 1.000),
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(80),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color.fromRGBO(53, 214, 237, 1.0),
+                  Color.fromRGBO(101, 221, 239, 1.0),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  offset: const Offset(0, 4),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  ),
+                  Text(
+                    'Itinerary',
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
         body: Center(
           child: CircularProgressIndicator(
@@ -542,14 +607,60 @@ class _ItineraryPageState extends State<ItineraryPage> {
         ),
       );
     }
-    
+
     final itinerary = _getOrCreateItinerary();
     final activitiesForDay = itinerary.activities;
-    
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text("${_travelPlan.name} Itinerary"),
-        backgroundColor: Color.fromRGBO(53, 214, 237, 1.000),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color.fromRGBO(53, 214, 237, 1.0),
+                Color.fromRGBO(101, 221, 239, 1.0),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(30),
+              bottomRight: Radius.circular(30),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+                Text(
+                  'Itinerary',
+                  style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
       body: Column(
         children: [
@@ -573,7 +684,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
               itemBuilder: (context, index) {
                 final date = _travelDates[index];
                 final isSelected = index == _selectedDateIndex;
-                
+
                 return GestureDetector(
                   onTap: () {
                     setState(() {
@@ -618,7 +729,7 @@ class _ItineraryPageState extends State<ItineraryPage> {
               },
             ),
           ),
-          
+
           Expanded(
             child: activitiesForDay.isEmpty
                 ? Center(
@@ -665,7 +776,8 @@ class _ItineraryPageState extends State<ItineraryPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Row(
@@ -677,14 +789,18 @@ class _ItineraryPageState extends State<ItineraryPage> {
                                               vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: Color.fromRGBO(53, 214, 237, 0.2),
-                                              borderRadius: BorderRadius.circular(5),
+                                              color: Color.fromRGBO(
+                                                  53, 214, 237, 0.2),
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
                                             ),
                                             child: Text(
-                                              activity.startTime!.format(context),
+                                              activity.startTime!
+                                                  .format(context),
                                               style: TextStyle(
                                                 fontWeight: FontWeight.bold,
-                                                color: Color.fromRGBO(53, 214, 237, 1.0),
+                                                color: Color.fromRGBO(
+                                                    53, 214, 237, 1.0),
                                               ),
                                             ),
                                           ),
@@ -698,14 +814,18 @@ class _ItineraryPageState extends State<ItineraryPage> {
                                                 vertical: 4,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: Color.fromRGBO(53, 214, 237, 0.2),
-                                                borderRadius: BorderRadius.circular(5),
+                                                color: Color.fromRGBO(
+                                                    53, 214, 237, 0.2),
+                                                borderRadius:
+                                                    BorderRadius.circular(5),
                                               ),
                                               child: Text(
-                                                activity.endTime!.format(context),
+                                                activity.endTime!
+                                                    .format(context),
                                                 style: TextStyle(
                                                   fontWeight: FontWeight.bold,
-                                                  color: Color.fromRGBO(53, 214, 237, 1.0),
+                                                  color: Color.fromRGBO(
+                                                      53, 214, 237, 1.0),
                                                 ),
                                               ),
                                             ),
@@ -727,16 +847,20 @@ class _ItineraryPageState extends State<ItineraryPage> {
                                   Row(
                                     children: [
                                       IconButton(
-                                        icon: Icon(Icons.edit, color: Colors.blue),
-                                        onPressed: () => _editActivity(activity),
+                                        icon: Icon(Icons.edit,
+                                            color: Colors.blue),
+                                        onPressed: () =>
+                                            _editActivity(activity),
                                         iconSize: 20,
                                         padding: EdgeInsets.zero,
                                         constraints: BoxConstraints(),
                                       ),
                                       SizedBox(width: 12),
                                       IconButton(
-                                        icon: Icon(Icons.delete, color: Colors.red),
-                                        onPressed: () => _deleteActivity(activity),
+                                        icon: Icon(Icons.delete,
+                                            color: Colors.red),
+                                        onPressed: () =>
+                                            _deleteActivity(activity),
                                         iconSize: 20,
                                         padding: EdgeInsets.zero,
                                         constraints: BoxConstraints(),
@@ -745,7 +869,8 @@ class _ItineraryPageState extends State<ItineraryPage> {
                                   ),
                                 ],
                               ),
-                              if (activity.location != null && activity.location!.isNotEmpty) ...[
+                              if (activity.location != null &&
+                                  activity.location!.isNotEmpty) ...[
                                 SizedBox(height: 8),
                                 Row(
                                   children: [
@@ -766,7 +891,8 @@ class _ItineraryPageState extends State<ItineraryPage> {
                                   ],
                                 ),
                               ],
-                              if (activity.notes != null && activity.notes!.isNotEmpty) ...[
+                              if (activity.notes != null &&
+                                  activity.notes!.isNotEmpty) ...[
                                 SizedBox(height: 8),
                                 Text(
                                   activity.notes!,
@@ -791,4 +917,4 @@ class _ItineraryPageState extends State<ItineraryPage> {
       ),
     );
   }
-} 
+}

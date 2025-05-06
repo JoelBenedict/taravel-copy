@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/models/travel_plan_model.dart';
@@ -433,177 +434,175 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            colors: const [
-              Color.fromRGBO(53, 214, 237, 1.000),
-              Color.fromRGBO(101, 221, 239, 1.000),
-              Color.fromRGBO(122, 229, 245, 1.000),
-              Color.fromRGBO(151, 235, 244, 1.000),
-              Color.fromRGBO(201, 246, 255, 1.000),
-            ],
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppBar(
-              title: Text(
-                'Travel Plans',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+      body: Column(
+        children: [
+          Container(
+            height: 80 + MediaQuery.of(context).padding.top,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color.fromRGBO(53, 214, 237, 1.0),
+                  Color.fromRGBO(101, 221, 239, 1.0),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              backgroundColor: Colors.transparent,
-              elevation: 0,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(30),
+                bottomRight: Radius.circular(30),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  offset: const Offset(0, 4),
+                  blurRadius: 10,
+                ),
+              ],
             ),
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30),
+            padding: EdgeInsets.only(
+              top: MediaQuery.of(context).padding.top,
+              left: 12,
+              right: 12,
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
-                child: Padding(
-                  padding: EdgeInsets.all(20),
-                  child: Consumer<TravelPlanProvider>(
-                    builder: (context, travelPlanProvider, child) {
-                      if (travelPlanProvider.isLoading) {
-                        return Center(
-                          child: CircularProgressIndicator(
-                            color: Color.fromRGBO(53, 214, 237, 1.000),
-                          ),
-                        );
-                      }
+                Text(
+                  'Travel Plans',
+                  style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
 
-                      if (travelPlanProvider.travelPlans.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.flight_takeoff,
-                                size: 80,
-                                color: Colors.grey[400],
-                              ),
-                              SizedBox(height: 16),
-                              Text(
-                                'No travel plans yet',
+          // Content
+          Expanded(
+            child: Container(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Consumer<TravelPlanProvider>(
+                  builder: (context, travelPlanProvider, child) {
+                    if (travelPlanProvider.isLoading) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: Color.fromRGBO(53, 214, 237, 1.0),
+                        ),
+                      );
+                    }
+
+                    if (travelPlanProvider.travelPlans.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.flight_takeoff,
+                                size: 80, color: Colors.grey[400]),
+                            const SizedBox(height: 16),
+                            Text('No travel plans yet',
                                 style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.grey[600],
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Create your first travel plan by tapping the + button',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.grey[500],
-                                ),
+                                    fontSize: 18, color: Colors.grey[600])),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Create your first travel plan by tapping the + button',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.grey[500]),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: travelPlanProvider.travelPlans.length,
+                      itemBuilder: (context, index) {
+                        final plan = travelPlanProvider.travelPlans[index];
+                        final startDate =
+                            DateFormat('MMM d, yyyy').format(plan.startDate);
+                        final endDate =
+                            DateFormat('MMM d, yyyy').format(plan.endDate);
+
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color.fromRGBO(63, 202, 227, 0.29),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                                spreadRadius: 5,
                               ),
                             ],
                           ),
-                        );
-                      }
-
-                      return ListView.builder(
-                        itemCount: travelPlanProvider.travelPlans.length,
-                        itemBuilder: (context, index) {
-                          final plan = travelPlanProvider.travelPlans[index];
-                          final startDate =
-                              DateFormat('MMM d, yyyy').format(plan.startDate);
-                          final endDate =
-                              DateFormat('MMM d, yyyy').format(plan.endDate);
-
-                          return Container(
-                            margin: EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(15),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color.fromRGBO(63, 202, 227, 0.29),
-                                  blurRadius: 20,
-                                  offset: Offset(0, 10),
-                                  spreadRadius: 5,
-                                ),
+                          child: ListTile(
+                            leading: const Icon(
+                              Icons.location_on,
+                              color: Color.fromRGBO(53, 214, 237, 1.0),
+                            ),
+                            title: Text(plan.name),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('$startDate - $endDate'),
+                                Text(plan.location,
+                                    style: TextStyle(color: Colors.grey[600])),
                               ],
                             ),
-                            child: ListTile(
-                              leading: Icon(
-                                Icons.location_on,
-                                color: Color.fromRGBO(53, 214, 237, 1.000),
-                              ),
-                              title: Text(plan.name),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('$startDate - $endDate'),
-                                  Text(
-                                    plan.location,
-                                    style: TextStyle(
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (travelPlanProvider.isOwner(plan))
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.edit,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (travelPlanProvider.isOwner(plan))
+                                  IconButton(
+                                    icon: const Icon(Icons.edit,
                                         color:
-                                            Color.fromRGBO(53, 214, 237, 1.000),
-                                      ),
-                                      onPressed: () => _editTravelPlan(plan),
-                                    ),
-                                  if (travelPlanProvider.isOwner(plan))
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.delete,
-                                        color: Colors.redAccent,
-                                      ),
-                                      onPressed: () =>
-                                          _deleteTravelPlan(plan.id),
-                                    ),
-                                ],
-                              ),
-                              onTap: () {
-                                // Navigate to travel plan details
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ItineraryPage(
-                                      travelPlanId: plan.id,
-                                    ),
+                                            Color.fromRGBO(53, 214, 237, 1.0)),
+                                    onPressed: () => _editTravelPlan(plan),
                                   ),
-                                );
-                              },
+                                if (travelPlanProvider.isOwner(plan))
+                                  IconButton(
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.redAccent),
+                                    onPressed: () => _deleteTravelPlan(plan.id),
+                                  ),
+                              ],
                             ),
-                          );
-                        },
-                      );
-                    },
-                  ),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      ItineraryPage(travelPlanId: plan.id),
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showCreatePlanBottomSheet(),
-        backgroundColor: Color.fromRGBO(0, 180, 230, 1),
-        child: Icon(Icons.add, color: Colors.white),
+        backgroundColor: const Color.fromRGBO(0, 180, 230, 1),
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }

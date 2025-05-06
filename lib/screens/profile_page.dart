@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_pw_validator/Resource/MyColors.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -19,7 +20,8 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _firstNameController; // Controller for firstName
   late TextEditingController _lastNameController; // Controller for lastName
   late TextEditingController _phoneController; // Controller for phoneNumber
-  late TextEditingController _notificationGapController; // Controller for notifGap (how many days kineme)
+  late TextEditingController
+      _notificationGapController; // Controller for notifGap (how many days kineme)
 
   // Initialize each controller with the value galing sa userData
   @override
@@ -37,7 +39,7 @@ class _ProfilePageState extends State<ProfilePage> {
       // Using microtask to avoid calling setState during build
       // Future.microtask: https://api.flutter.dev/flutter/dart-async/Future/Future.microtask.html
       // In a short explanation: First finish whatever flutter is doing first, then set the user ID and start loading data"
-      
+
       // https://stackoverflow.com/questions/63070121/what-is-the-difference-in-calling-future-and-future-microtask-in-flutter
       Future.microtask(() {
         // setUserId: https://firebase.flutter.dev/docs/analytics/userid/
@@ -149,7 +151,7 @@ class _ProfilePageState extends State<ProfilePage> {
   void _saveUserData(Map<String, dynamic> userData) async {
     try {
       final userProvider = context.read<UserProvider>();
-      
+
       // Creating a Map of attributes na updateable
       Map<String, dynamic> updatedFields = {
         'firstName': _firstNameController.text,
@@ -157,10 +159,10 @@ class _ProfilePageState extends State<ProfilePage> {
         'phoneNumber': _phoneController.text,
         'notificationGap': int.tryParse(_notificationGapController.text) ?? 3,
       };
-    
+
       // Updating all fields
       await userProvider.updateMultipleFields(updatedFields);
-      
+
       setState(() {
         _isEditing = false;
       });
@@ -443,7 +445,9 @@ class _ProfilePageState extends State<ProfilePage> {
               onDeleted: _isEditing
                   ? () async {
                       final interest = interests[index];
-                      await context.read<UserProvider>().removeInterest(interest);
+                      await context
+                          .read<UserProvider>()
+                          .removeInterest(interest);
                     }
                   : null,
             ),
@@ -549,10 +553,12 @@ class _ProfilePageState extends State<ProfilePage> {
                           Icon(Icons.close, size: 16, color: Colors.red[700]),
                     )
                   : null,
-                  onDeleted: _isEditing
+              onDeleted: _isEditing
                   ? () async {
                       final style = travelStyles[index];
-                      await context.read<UserProvider>().removeTravelStyle(style);
+                      await context
+                          .read<UserProvider>()
+                          .removeTravelStyle(style);
                     }
                   : null,
             ),
@@ -599,43 +605,94 @@ class _ProfilePageState extends State<ProfilePage> {
     // Yung watch method, pinarerebuild nya yung widgets whenver there are streap updates
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Profile Page',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(80),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [
+                Color.fromRGBO(53, 214, 237, 1.0),
+                Color.fromRGBO(101, 221, 239, 1.0),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Builder(
+                    builder: (context) => IconButton(
+                      icon: const Icon(Icons.menu, color: Colors.white),
+                      onPressed: () => Scaffold.of(context).openDrawer(),
+                    ),
+                  ),
+                ),
+                Text(
+                  'Profile Page',
+                  style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: userStream,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                                ConnectionState.waiting ||
+                            !snapshot.hasData) {
+                          return const SizedBox();
+                        }
+                        // Upper Right Icon to know if the profile fage is editable or not.
+                        return IconButton(
+                          icon: Icon(
+                            _isEditing
+                                ? Icons.save_rounded
+                                : Icons.edit_rounded,
+                            color: Colors.white,
+                          ),
+                          onPressed: () {
+                            if (_isEditing) {
+                              // If in edit mode, save the data
+                              if (snapshot.data!.docs.isNotEmpty) {
+                                final userData = snapshot.data!.docs.first
+                                    .data() as Map<String, dynamic>;
+                                _saveUserData(userData);
+                              }
+                            } else {
+                              // Enter edit mode slayy
+                              setState(() {
+                                _isEditing = true;
+                              });
+                            }
+                          },
+                          tooltip: _isEditing
+                              ? 'Save Profile'
+                              : 'Edit Profile', // To show kung para san yung button
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000),
-        actions: [
-          StreamBuilder<QuerySnapshot>(
-            stream: userStream,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting || !snapshot.hasData) {
-                return SizedBox();
-              }
-              // Upper Right Icon to know if the profile fage is editable or not.
-              return IconButton(
-                icon: Icon(_isEditing ? Icons.save_rounded : Icons.edit_rounded),
-                onPressed: () {
-                  if (_isEditing) {
-                    // If in edit mode, save the data
-                    if (snapshot.data!.docs.isNotEmpty) {
-                      final userData = snapshot.data!.docs.first.data() as Map<String, dynamic>;
-                      _saveUserData(userData);
-                    }
-                  } else {
-                    // Enter edit mode slayy
-                    setState(() {
-                      _isEditing = true;
-                    });
-                  }
-                },
-                tooltip: _isEditing ? 'Save Profile' : 'Edit Profile', // // To show kung para san yung button
-              );
-            },
-          ),
-        ],
       ),
 
       drawer: const DrawerComponent(),
@@ -658,16 +715,18 @@ class _ProfilePageState extends State<ProfilePage> {
           // Get the user data from the first document
           final doc = snapshot.data!.docs.first;
           final userData = doc.data() as Map<String, dynamic>;
-          
+
           // Set text controller values
           _firstNameController.text = userData['firstName'] ?? '';
           _lastNameController.text = userData['lastName'] ?? '';
           _phoneController.text = userData['phoneNumber'] ?? '';
-          _notificationGapController.text = (userData['notificationGap'] ?? 3).toString();
-          
+          _notificationGapController.text =
+              (userData['notificationGap'] ?? 3).toString();
+
           // Get profile image if available
-          String? profileImageUrl = userData['profileImageUrl']; // To be followed since wala pa namang pinapasa
-          
+          String? profileImageUrl = userData[
+              'profileImageUrl']; // To be followed since wala pa namang pinapasa
+
           // Get interests and travel styles
           List<dynamic> interests = userData['interests'] ?? [];
           List<dynamic> travelStyles = userData['travelStyles'] ?? [];
@@ -678,7 +737,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 // Icon for Profile Picture
                 Container(
                   // Gradienting the background of the AVATAR
-              // https://stackoverflow.com/questions/50412484/gradient-background-on-flutter-appbar
+                  // https://stackoverflow.com/questions/50412484/gradient-background-on-flutter-appbar
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topRight,
@@ -712,22 +771,26 @@ class _ProfilePageState extends State<ProfilePage> {
                                 // Used for loading images from a remote URL
                                 ? NetworkImage(profileImageUrl)
                                 // if may imageFile, set it, otherwise, set it to null
-                                : (imageFile != null ? FileImage(imageFile!) : null) as ImageProvider?,
+                                : (imageFile != null
+                                    ? FileImage(imageFile!)
+                                    : null) as ImageProvider?,
 
-                                // casting of as ImageProvider? since the backgroundImage property expects an ImageProvider
-                                // With the conditions, it can be a networkImage, fileImage, or null
-                                // This cast tells the dart compiler na kung anuman ung result of this expression, 
-                                // it will treated as ImageProvider
+                            // casting of as ImageProvider? since the backgroundImage property expects an ImageProvider
+                            // With the conditions, it can be a networkImage, fileImage, or null
+                            // This cast tells the dart compiler na kung anuman ung result of this expression,
+                            // it will treated as ImageProvider
 
                             // if imageFile == null, just put initials inside the circle
                             child: profileImageUrl == null && imageFile == null
                                 ? Text(
-                                    userData['firstName'] != null && userData['lastName'] != null
+                                    userData['firstName'] != null &&
+                                            userData['lastName'] != null
                                         ? '${userData['firstName'][0]}${userData['lastName'][0]}'
                                         : '',
                                     style: TextStyle(
                                       fontSize: 40,
-                                      color: const Color.fromRGBO(53, 214, 237, 1.000),
+                                      color: const Color.fromRGBO(
+                                          53, 214, 237, 1.000),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   )
@@ -747,7 +810,8 @@ class _ProfilePageState extends State<ProfilePage> {
                               decoration: BoxDecoration(
                                 color: const Color.fromARGB(255, 70, 164, 183),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 2),
+                                border:
+                                    Border.all(color: Colors.white, width: 2),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black38,
@@ -792,14 +856,17 @@ class _ProfilePageState extends State<ProfilePage> {
                           // Header of the Infos
                           Row(
                             children: [
-                              Icon(Icons.person, color: const Color.fromARGB(255, 37, 137, 152)),
+                              Icon(Icons.person,
+                                  color:
+                                      const Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Personal Information',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color.fromARGB(255, 37, 137, 152),
+                                  color:
+                                      const Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
@@ -831,7 +898,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           SizedBox(height: 20),
 
                           // Username (not editable)
-                          _buildNotEditableField('Username', userData['userName'] ?? ''),
+                          _buildNotEditableField(
+                              'Username', userData['userName'] ?? ''),
                           SizedBox(height: 20),
 
                           // Phone Number
@@ -843,39 +911,52 @@ class _ProfilePageState extends State<ProfilePage> {
                           SizedBox(height: 20),
 
                           // Email (non-editable)
-                          _buildNotEditableField('Email', userData['email'] ?? ''),
-                          
+                          _buildNotEditableField(
+                              'Email', userData['email'] ?? ''),
+
                           // Divider : https://api.flutter.dev/flutter/material/Divider-class.html
-                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
-                          
+                          Divider(
+                              height: 40,
+                              thickness: 1,
+                              color: Colors.grey[200]),
+
                           // Interests section
                           _buildInterestsList(interests),
 
-                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
+                          Divider(
+                              height: 40,
+                              thickness: 1,
+                              color: Colors.grey[200]),
 
                           // Travel Styles section
                           _buildTravelStylesList(travelStyles),
 
-                          Divider(height: 40, thickness: 1, color: Colors.grey[200]),
+                          Divider(
+                              height: 40,
+                              thickness: 1,
+                              color: Colors.grey[200]),
 
                           // Header for the notification eme
                           Row(
                             children: [
-                              Icon(Icons.notifications, color: const Color.fromARGB(255, 37, 137, 152)),
+                              Icon(Icons.notifications,
+                                  color:
+                                      const Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Notification Settings',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color.fromARGB(255, 37, 137, 152),
+                                  color:
+                                      const Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
                           ),
 
                           SizedBox(height: 20),
-                          
+
                           Row(
                             children: [
                               Expanded(
@@ -895,7 +976,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 child: Icon(
                                   Icons.notifications_active,
-                                  color: const Color.fromARGB(255, 37, 137, 152),
+                                  color:
+                                      const Color.fromARGB(255, 37, 137, 152),
                                   size: 28,
                                 ),
                               ),
