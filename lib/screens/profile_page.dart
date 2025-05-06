@@ -150,13 +150,16 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final userProvider = context.read<UserProvider>();
       
-      // Update user data in Firestore
-      await userProvider.updateUserField('firstName', _firstNameController.text);
-      await userProvider.updateUserField('lastName', _lastNameController.text);
-      await userProvider.updateUserField('phoneNumber', _phoneController.text);
-      await userProvider.updateUserField(
-          // // tryParse: https://api.flutter.dev/flutter/dart-core/int/tryParse.html
-          'notificationGap', int.tryParse(_notificationGapController.text) ?? 3);
+      // Creating a Map of attributes na updateable
+      Map<String, dynamic> updatedFields = {
+        'firstName': _firstNameController.text,
+        'lastName': _lastNameController.text,
+        'phoneNumber': _phoneController.text,
+        'notificationGap': int.tryParse(_notificationGapController.text) ?? 3,
+      };
+    
+      // Updating all fields
+      await userProvider.updateMultipleFields(updatedFields);
       
       setState(() {
         _isEditing = false;

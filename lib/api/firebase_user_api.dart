@@ -109,4 +109,14 @@ class FirebaseUserAPI {
       return "Error on ${e.code}: ${e.message}";
     }
   }
+
+  Future<String> updateMultipleUserFields(String id, Map<String, dynamic> fieldsToUpdate) async {
+    try {
+      await db.collection('users').doc(id).update(fieldsToUpdate);
+      return "Successfully updated user profile!";
+    } on FirebaseException catch (e) {
+      return "Error on ${e.code}: ${e.message}";
+    }
+  }
+
 }

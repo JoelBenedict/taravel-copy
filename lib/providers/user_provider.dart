@@ -104,6 +104,14 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  Future<void> updateMultipleFields(Map<String, dynamic> fieldsToUpdate) async {
+    if (_userId != null) {
+      String message = await firebaseService.updateMultipleUserFields(_userId!, fieldsToUpdate);
+      print(message);
+      notifyListeners();
+    }
+  }
+  
   Future<void> toggleStatus(String id, bool status) async {
     notifyListeners();
   }
