@@ -1,5 +1,6 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class TravelStylesPage extends StatefulWidget {
   final Function(List<String>) onComplete;
@@ -18,7 +19,7 @@ class _TravelStylesPageState extends State<TravelStylesPage> {
     'Adventure',
     'Luxury',
     'Budget',
-    'Backpacking',
+    'Educational',
     'Cultural',
     'Beach',
     'Road Trip',
@@ -26,6 +27,20 @@ class _TravelStylesPageState extends State<TravelStylesPage> {
     'Group',
     'Business'
   ];
+
+  final Map<String, String> _travelStylesImages = {
+    'Adventure': 'assets/images/travel_styles/adventure.png',
+    'Luxury': 'assets/images/travel_styles/luxury.png',
+    'Budget': 'assets/images/travel_styles/budget.png',
+    'Educational': 'assets/images/travel_styles/educational.png',
+    'Cultural': 'assets/images/travel_styles/cultural.png',
+    'Beach': 'assets/images/travel_styles/beach.jpg',
+    'Road Trip': 'assets/images/travel_styles/roadtrip.png',
+    'Solo': 'assets/images/travel_styles/solo.png',
+    'Group': 'assets/images/travel_styles/group.png',
+    'Business': 'assets/images/travel_styles/business.png',
+  };
+
   final List<String> _selectedStyles = []; //list of selected styles by the user
 
   @override
@@ -168,9 +183,9 @@ class _TravelStylesPageState extends State<TravelStylesPage> {
       itemCount: _travelStyles.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 3 / 4,
+        crossAxisSpacing: 12,
+        mainAxisExtent: 140,
       ),
       itemBuilder: (context, index) {
         return _createStyleCard(_travelStyles[index]);
@@ -179,17 +194,17 @@ class _TravelStylesPageState extends State<TravelStylesPage> {
   }
 
 //creates a card for each travel style
-  Widget _createStyleCard(String style) {
-    final isSelected =
-        _selectedStyles.contains(style); //check if the style is selected
+  Widget _createStyleCard(String styles) {
+    final isSelected = _selectedStyles.contains(styles);
+
     return FadeIn(
       child: GestureDetector(
         onTap: () {
           setState(() {
             if (isSelected) {
-              _selectedStyles.remove(style);
+              _selectedStyles.remove(styles);
             } else {
-              _selectedStyles.add(style);
+              _selectedStyles.add(styles);
             }
           });
         },
@@ -202,34 +217,51 @@ class _TravelStylesPageState extends State<TravelStylesPage> {
                     color: Color.fromRGBO(53, 214, 237, 1), width: 2)
                 : BorderSide.none,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          clipBehavior:
+              Clip.antiAlias, // para hindi ma-clip ng borderRadius ung image
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Container(
-                height: 100,
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.image,
-                    size: 40,
-                    color: Colors.grey[400],
+              Image.asset(
+                _travelStylesImages[styles] ?? 'assets/images/placeholder.png',
+                fit: BoxFit.cover,
+              ),
+              // black gradient overlay
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 60,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black87,
+                      ],
+                    ),
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(8),
+              // styles name text
+              Positioned(
+                bottom: 8,
+                left: 8,
                 child: Text(
-                  style,
-                  style: TextStyle(
+                  styles,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    color: isSelected
-                        ? const Color.fromRGBO(53, 214, 237, 1)
-                        : Colors.black,
+                    fontSize: 14,
+                    shadows: [
+                      const Shadow(
+                        blurRadius: 2,
+                        color: Colors.black45,
+                        offset: Offset(1, 1),
+                      ),
+                    ],
                   ),
                 ),
               ),

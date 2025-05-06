@@ -1,5 +1,6 @@
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class InterestsPage extends StatefulWidget {
   final Function(List<String>) onComplete;
@@ -15,16 +16,30 @@ class InterestsPage extends StatefulWidget {
 class _InterestsPageState extends State<InterestsPage> {
   final List<String> _interests = [
     'Hiking',
-    'Museums',
     'Food',
     'Photography',
     'History',
-    'Fishing',
+    'Aquatic Activities',
     'Shopping',
     'Wildlife',
     'Stargazing',
-    'Architecture'
+    'Architecture',
+    'Festivals'
   ];
+
+  final Map<String, String> _interestImages = {
+    'Hiking': 'assets/images/interests/hiking.png',
+    'Food': 'assets/images/interests/food.png',
+    'Photography': 'assets/images/interests/photography.jpg',
+    'History': 'assets/images/interests/history.jpg',
+    'Aquatic Activities': 'assets/images/interests/aquatic_activities.png',
+    'Shopping': 'assets/images/interests/shopping.png',
+    'Wildlife': 'assets/images/interests/wildlife.png',
+    'Stargazing': 'assets/images/interests/stargazing.png',
+    'Architecture': 'assets/images/interests/architecture.jpg',
+    'Festivals': 'assets/images/interests/festivals.png',
+  };
+
   final List<String> _selectedInterests =
       []; // list of selected interests by the user
   @override
@@ -72,9 +87,9 @@ class _InterestsPageState extends State<InterestsPage> {
                     child: ListView(
                       physics: const BouncingScrollPhysics(),
                       children: [
-                        const Text(
+                        Text(
                           'Your Interests',
-                          style: TextStyle(
+                          style: GoogleFonts.poppins(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                           ),
@@ -165,10 +180,10 @@ class _InterestsPageState extends State<InterestsPage> {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: _interests.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // 2 columns
+        crossAxisCount: 2,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
-        childAspectRatio: 3 / 4,
+        mainAxisExtent: 140,
       ),
       itemBuilder: (context, index) {
         return _createInterestCard(_interests[index]);
@@ -178,8 +193,8 @@ class _InterestsPageState extends State<InterestsPage> {
 
 // creates a card for each travel interest
   Widget _createInterestCard(String interest) {
-    final isSelected = _selectedInterests
-        .contains(interest); // check if the interest is selected
+    final isSelected = _selectedInterests.contains(interest);
+
     return FadeIn(
       child: GestureDetector(
         onTap: () {
@@ -200,34 +215,51 @@ class _InterestsPageState extends State<InterestsPage> {
                     color: Color.fromRGBO(53, 214, 237, 1), width: 2)
                 : BorderSide.none,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          clipBehavior:
+              Clip.antiAlias, // para hindi ma-clip ng borderRadius ung image
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Container(
-                height: 100,
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.image,
-                    size: 40,
-                    color: Colors.grey[400],
+              Image.asset(
+                _interestImages[interest] ?? 'assets/images/placeholder.png',
+                fit: BoxFit.cover,
+              ),
+              // black gradient overlay
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 60,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black87,
+                      ],
+                    ),
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(8),
+              // interest name text
+              Positioned(
+                bottom: 8,
+                left: 8,
                 child: Text(
                   interest,
-                  style: TextStyle(
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    color: isSelected
-                        ? const Color.fromRGBO(53, 214, 237, 1)
-                        : Colors.black,
+                    fontSize: 14,
+                    shadows: [
+                      const Shadow(
+                        blurRadius: 2,
+                        color: Colors.black45,
+                        offset: Offset(1, 1),
+                      ),
+                    ],
                   ),
                 ),
               ),
