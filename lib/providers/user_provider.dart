@@ -11,7 +11,7 @@ class UserProvider with ChangeNotifier {
   late Stream<QuerySnapshot> _userStream = Stream.empty();
   final FirebaseUserAPI firebaseService = FirebaseUserAPI();
   String? _userId;
-  
+
   UserProvider() {
     fetchUserData();
   }
@@ -35,17 +35,16 @@ class UserProvider with ChangeNotifier {
   Future<void> addUserProfile(TaravelUser item) async {
     if (_userId != null) {
       item = TaravelUser(
-        id: item.id,
-        firstName: item.firstName,
-        lastName: item.lastName,
-        email: item.email,
-        userName: item.userName,
-        phoneNumber: item.phoneNumber,
-        interests: item.interests,
-        travelStyles: item.travelStyles,
-        notificationGap: item.notificationGap,
-        profileImageUrl: item.profileImageUrl
-      );
+          id: item.id,
+          firstName: item.firstName,
+          lastName: item.lastName,
+          email: item.email,
+          userName: item.userName,
+          phoneNumber: item.phoneNumber,
+          interests: item.interests,
+          travelStyles: item.travelStyles,
+          notificationGap: item.notificationGap,
+          profileImageUrl: item.profileImageUrl);
     }
     String message = await firebaseService.addUserProfile(item.toJson());
     print(message);
@@ -53,7 +52,8 @@ class UserProvider with ChangeNotifier {
   }
 
   Future<void> editUserProfile(String id, TaravelUser updatedProfile) async {
-    String message = await firebaseService.editUserProfile(id, updatedProfile.toJson());
+    String message =
+        await firebaseService.editUserProfile(id, updatedProfile.toJson());
     print(message);
     notifyListeners();
   }
@@ -98,7 +98,8 @@ class UserProvider with ChangeNotifier {
 
   Future<void> updateUserField(String field, dynamic value) async {
     if (_userId != null) {
-      String message = await firebaseService.updateUserField(_userId!, field, value);
+      String message =
+          await firebaseService.updateUserField(_userId!, field, value);
       print(message);
       notifyListeners();
     }
@@ -106,13 +107,51 @@ class UserProvider with ChangeNotifier {
 
   Future<void> updateMultipleFields(Map<String, dynamic> fieldsToUpdate) async {
     if (_userId != null) {
-      String message = await firebaseService.updateMultipleUserFields(_userId!, fieldsToUpdate);
+      String message = await firebaseService.updateMultipleUserFields(
+          _userId!, fieldsToUpdate);
       print(message);
       notifyListeners();
     }
   }
-  
+
   Future<void> toggleStatus(String id, bool status) async {
     notifyListeners();
+  }
+
+  // Add friend to friend list of current user
+  Future<void> addFriend(String friendUserId) async {
+    if (_userId != null) {
+      String message = await firebaseService.addFriend(_userId!, friendUserId);
+      print(message);
+      fetchUserData();
+      notifyListeners();
+    }
+  }
+
+  // Remove friend from friend list of current user
+  Future<void> removeFriend(String friendUserId) async {
+    if (_userId != null) {
+      String message =
+          await firebaseService.removeFriend(_userId!, friendUserId);
+      print(message);
+      fetchUserData();
+      notifyListeners();
+    }
+  }
+
+  // Find similar users based on interests and travel styles
+  Future<List<Map<String, dynamic>>> findSimilarUsers() async {
+    if (_userId != null) {
+      return await firebaseService.findSimilarUsers(_userId!);
+    }
+    return [];
+  }
+
+  // Get current user's friends
+  Future<List<Map<String, dynamic>>> getCurrentUserFriends() async {
+    if (_userId != null) {
+      return await firebaseService.getCurrentUserFriends(_userId!);
+    }
+    return [];
   }
 }

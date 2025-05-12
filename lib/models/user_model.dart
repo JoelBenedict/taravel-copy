@@ -7,6 +7,7 @@ class TaravelUser {
   String? phoneNumber;
   List<Map<String, dynamic>> interests = [];
   List<Map<String, dynamic>> travelStyles = [];
+  List<String> friends = [];
   int notificationGap;
   String? profileImageUrl;
 
@@ -19,6 +20,7 @@ class TaravelUser {
     required this.phoneNumber,
     this.interests = const [],
     this.travelStyles = const [],
+    this.friends = const [],
     this.notificationGap = 3,
     this.profileImageUrl,
   });
@@ -33,6 +35,7 @@ class TaravelUser {
       phoneNumber: json['phoneNumber'],
       interests: json['interests'],
       travelStyles: json['travelStyles'],
+      friends: json['friends'],
       notificationGap: json['notificationGap'],
       profileImageUrl: json['profileImageUrl'],
     );
@@ -47,6 +50,7 @@ class TaravelUser {
       'phoneNumber': phoneNumber,
       'interests': interests,
       'travelStyles': travelStyles,
+      'friends': friends,
       'notificationGap': notificationGap,
       'profileImageUrl': profileImageUrl,
     };

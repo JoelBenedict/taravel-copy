@@ -7,7 +7,8 @@ class FirebaseUserAPI {
 
   // Getting user data stream
   Stream<QuerySnapshot> getUserData(String userId) {
-    return db.collection('users')
+    return db
+        .collection('users')
         .where(FieldPath.documentId, isEqualTo: userId)
         .snapshots();
   }
@@ -35,7 +36,8 @@ class FirebaseUserAPI {
   }
 
   // Edit user profile - similar to editExpense in Exer 9
-  Future<String> editUserProfile(String id, Map<String, dynamic> updatedData) async {
+  Future<String> editUserProfile(
+      String id, Map<String, dynamic> updatedData) async {
     try {
       await db.collection('users').doc(id).update(updatedData);
       return "Successfully edited user profile!";
@@ -76,7 +78,7 @@ class FirebaseUserAPI {
   Future<String> addTravelStyle(String id, String style) async {
     try {
       await db.collection('users').doc(id).update({
-         // arrayUnion: https://firebase.google.com/docs/reference/swift/firebasefirestore/api/reference/Classes/FieldValue
+        // arrayUnion: https://firebase.google.com/docs/reference/swift/firebasefirestore/api/reference/Classes/FieldValue
         // https://stackoverflow.com/questions/52332758/fieldvalue-arrayunion-and-cloud-firestore-with-flutter
         'travelStyles': FieldValue.arrayUnion([style])
       });
@@ -110,7 +112,8 @@ class FirebaseUserAPI {
     }
   }
 
-  Future<String> updateMultipleUserFields(String id, Map<String, dynamic> fieldsToUpdate) async {
+  Future<String> updateMultipleUserFields(
+      String id, Map<String, dynamic> fieldsToUpdate) async {
     try {
       await db.collection('users').doc(id).update(fieldsToUpdate);
       return "Successfully updated user profile!";
@@ -119,4 +122,130 @@ class FirebaseUserAPI {
     }
   }
 
+  // Add friend to friend list of current user
+  Future<String> addFriend(String currentUserId, String friendUserId) async {
+    try {
+      await db.collection('users').doc(currentUserId).update({
+        'friends': FieldValue.arrayUnion([friendUserId])
+      });
+      return "Successfully added friend!";
+    } on FirebaseException catch (e) {
+      return "Error on ${e.code}: ${e.message}";
+    }
+  }
+
+  // Remove friend from friend list of current user
+  Future<String> removeFriend(String currentUserId, String friendUserId) async {
+    try {
+      await db.collection('users').doc(currentUserId).update({
+        'friends': FieldValue.arrayRemove([friendUserId])
+      });
+      return "Successfully removed friend!";
+    } on FirebaseException catch (e) {
+      return "Error on ${e.code}: ${e.message}";
+    }
+  }
+
+  // Find similar users based on interests and travel styles
+  Future<List<Map<String, dynamic>>> findSimilarUsers(String userId) async {
+    try {
+      // Get current user's interests and travel styles
+      final currentUserDoc = await db.collection('users').doc(userId).get();
+      final currentUserData = currentUserDoc.data() as Map<String, dynamic>;
+      final List<dynamic> currentInterests = currentUserData['interests'] ?? [];
+      final List<dynamic> currentStyles = currentUserData['travelStyles'] ?? [];
+
+      final Set<String> seenUserIds = {}; // to avoid duplicates
+
+      List<QueryDocumentSnapshot> docs = []; // to store query results
+
+      // Query for interests
+      if (currentInterests.isNotEmpty) {
+        final interestQuery = await db
+            .collection('users')
+            .where('interests', arrayContainsAny: currentInterests)
+            .where(FieldPath.documentId, isNotEqualTo: userId)
+            .get();
+        docs.addAll(interestQuery.docs);
+      }
+
+      // Query for travel styles
+      if (currentStyles.isNotEmpty) {
+        final styleQuery = await db
+            .collection('users')
+            .where('travelStyles', arrayContainsAny: currentStyles)
+            .where(FieldPath.documentId, isNotEqualTo: userId)
+            .get();
+        docs.addAll(styleQuery.docs);
+      }
+
+      // Combine results and remove duplicates
+      final List<Map<String, dynamic>> users = [];
+      for (var doc in docs) {
+        if (seenUserIds.add(doc.id)) {
+          final data = doc.data() as Map<String, dynamic>;
+          users.add({
+            'id': doc.id,
+            'firstName': data['firstName'],
+            'lastName': data['lastName'],
+            'userName': data['userName'],
+            'interests': List<String>.from(data['interests'] ?? []),
+            'travelStyles': List<String>.from(data['travelStyles'] ?? []),
+          });
+        }
+      }
+
+      return users; // Return the list of similar users
+    } catch (e) {
+      print("Error finding similar users: $e");
+      return [];
+    }
+  }
+
+  // Fetch friends data based on their IDs
+  Future<List<Map<String, dynamic>>> getFriendsData(
+      List<String> friendIds) async {
+    try {
+      final querySnapshot = await db
+          .collection('users')
+          .where(FieldPath.documentId, whereIn: friendIds)
+          .get();
+
+      return querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        return {
+          'id': doc.id,
+          'firstName': data['firstName'],
+          'lastName': data['lastName'],
+          'userName': data['userName'],
+          'interests': List<String>.from(data['interests'] ?? []),
+          'travelStyles': List<String>.from(data['travelStyles'] ?? []),
+        };
+      }).toList();
+    } catch (e) {
+      print("Error fetching friends: $e");
+      return [];
+    }
+  }
+
+  // Get current user's friends
+  Future<List<Map<String, dynamic>>> getCurrentUserFriends(
+      String userId) async {
+    try {
+      // get the current user friend IDs
+      final userDoc = await db.collection('users').doc(userId).get();
+      if (!userDoc.exists) return [];
+
+      final userData = userDoc.data() as Map<String, dynamic>;
+      final List<dynamic> friendIds = userData['friends'] ?? [];
+
+      if (friendIds.isEmpty) return [];
+
+      // get friends' data
+      return await getFriendsData(List<String>.from(friendIds));
+    } catch (e) {
+      print("Error getting current user friends: $e");
+      return [];
+    }
+  }
 }
