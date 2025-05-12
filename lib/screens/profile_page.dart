@@ -23,6 +23,33 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController
       _notificationGapController; // Controller for notifGap (how many days kineme)
 
+  // Add these lists to the _ProfilePageState class
+  final List<String> _predefinedInterests = [
+    'Hiking',
+    'Food',
+    'Photography',
+    'History',
+    'Aquatic Activities',
+    'Shopping',
+    'Wildlife',
+    'Stargazing',
+    'Architecture',
+    'Festivals'
+  ];
+
+  final List<String> _predefinedTravelStyles = [
+    'Adventure',
+    'Luxury',
+    'Budget',
+    'Educational',
+    'Cultural',
+    'Beach',
+    'Road Trip',
+    'Solo',
+    'Group',
+    'Business'
+  ];
+
   // Initialize each controller with the value galing sa userData
   @override
   void initState() {
@@ -196,183 +223,303 @@ class _ProfilePageState extends State<ProfilePage> {
 
 // Method to show dialog for adding new interest
   void _AddInterestDialog() {
-    final TextEditingController interestController = TextEditingController();
+    // List of interests to be selected
+    List<String> selectedInterests = [];
 
     showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
-        return AlertDialog(
-          // https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
-          backgroundColor: MyColors.gray,
-          // Header for the typing field
-          title: Row(
-            children: [
-              Icon(Icons.interests,
-                  color: const Color.fromARGB(255, 37, 137, 152)),
-              SizedBox(width: 10),
-              Text('Add New Interest'),
-            ],
-          ),
-
-          // TextField for User Inputs na ito
-          content: TextField(
-            controller: interestController,
-            decoration: InputDecoration(
-              hintText: 'Enter your interest',
-
-              // BorderCases: https://api.flutter.dev/flutter/material/InputDecoration/border.html
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.blue[200]!),
-              ),
-
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.blue, width: 2),
-              ),
-
-              prefixIcon: Icon(Icons.star, color: Colors.blue[300]),
-              filled: true,
-              fillColor: Colors.blue[50],
-            ),
-            // textCapitaliation: https://api.flutter.dev/flutter/material/TextField/textCapitalization.html
-            // automatic capilation of first letter <3
-            textCapitalization: TextCapitalization.words,
-          ),
-
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          actions: [
-            // Button to Cancel Editing
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('CANCEL'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.grey[600],
-              ),
-            ),
-
-            // Button to add interest
-            ElevatedButton(
-              onPressed: () async {
-                // If there's a text, and it's not just spaces,
-                // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
-                if (interestController.text.trim().isNotEmpty) {
-                  final newInterest = interestController.text.trim();
-                  await context.read<UserProvider>().addInterest(newInterest);
-                }
-                Navigator.of(context).pop();
-              },
-              // Styling the button for Add Interest
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color.fromARGB(255, 37, 137, 152),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+        context: context,
+        builder: (BuildContext context) {
+          // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
+          return StatefulBuilder(
+            builder: (BuildContext context, StateSetter setModalState) {
+              return AlertDialog(
+                // https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
+                backgroundColor: Colors.white,
+                // Header for the typing field
+                title: Row(
+                  children: [
+                    Icon(Icons.interests,
+                        color: const Color.fromARGB(255, 37, 137, 152)),
+                    SizedBox(width: 10),
+                    Text('Add Interests'),
+                  ],
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              ),
-              child: Text('ADD'),
-            ),
-          ],
-          actionsPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        );
-      },
-    );
+                // TextField for User Inputs na ito
+                content: Container(
+                  width: double.maxFinite,
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _predefinedInterests.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 3,
+                    ),
+                    itemBuilder: (context, index) {
+                      final interest = _predefinedInterests[index];
+                      final isSelected = selectedInterests.contains(interest);
+
+                      // AnimatedContainer: https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html
+                      // Used to animate the changes in the container
+                      return AnimatedContainer(
+                        duration: Duration(milliseconds: 200),
+                        curve: Curves.easeInOut, // Animation curve
+                        transform: isSelected // Transform property
+                            ? (Matrix4.identity()..scale(1.03))
+                            : Matrix4.identity(),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: isSelected
+                              ? Border.all(
+                                  color: const Color.fromRGBO(53, 214, 237, 1),
+                                  width: 2,
+                                )
+                              : Border.all(color: Colors.transparent),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.teal.withOpacity(0.3),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 3),
+                                  )
+                                ]
+                              : [],
+                          color:
+                              isSelected ? Colors.blue[50] : Colors.grey[100],
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          // onTap event
+                          onTap: () {
+                            setModalState(() {
+                              // toggle the selection
+                              if (isSelected) {
+                                selectedInterests.remove(interest);
+                              } else {
+                                selectedInterests.add(interest);
+                              }
+                            });
+                          },
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // AnimatedOpacity: https://api.flutter.dev/flutter/widgets/AnimatedOpacity-class.html
+                                // Used to animate the opacity of the check icon
+                                AnimatedOpacity(
+                                  opacity: isSelected ? 1.0 : 0.0,
+                                  duration: Duration(milliseconds: 200),
+                                  child: Icon(Icons.check_circle,
+                                      color: const Color.fromARGB(
+                                          255, 37, 137, 152),
+                                      size: 18),
+                                ),
+                                if (isSelected) SizedBox(width: 6),
+                                // display interest name
+                                Text(
+                                  interest,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? const Color.fromARGB(
+                                            255, 37, 137, 152)
+                                        : Colors.grey[800],
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // Button to Cancel Editing
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('CANCEL'),
+                  ),
+                  // Button to add interest
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (selectedInterests.isNotEmpty) {
+                        for (final interest in selectedInterests) {
+                          await context
+                              .read<UserProvider>()
+                              .addInterest(interest);
+                        }
+                      }
+                      Navigator.pop(context);
+                    },
+                    // Styling the button for Add Interest
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text('ADD SELECTED'),
+                  ),
+                ],
+              );
+            },
+          );
+        });
   }
 
   // Method to show dialog for adding new travel style
   void _AddTravelStyleDialog() {
-    final TextEditingController styleController = TextEditingController();
+    // List of travel styles to be selected
+    List<String> selectedStyles = [];
 
     showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
-        return AlertDialog(
-          // Header for the typing field
-          title: Row(
-            children: [
-              Icon(Icons.luggage,
-                  color: const Color.fromARGB(255, 37, 137, 152)),
-              SizedBox(width: 10),
-              Text('Add New Travel Style'),
-            ],
-          ),
-
-          // TextField for User Inputs na ito
-          content: TextField(
-            controller: styleController,
-            decoration: InputDecoration(
-              hintText: 'Enter your travel style',
-
-              // BorderCases: https://api.flutter.dev/flutter/material/InputDecoration/border.html
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.blue[200]!),
-              ),
-
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.blue, width: 2),
-              ),
-
-              prefixIcon:
-                  Icon(Icons.airplanemode_active, color: Colors.blue[300]),
-              filled: true,
-              fillColor: Colors.blue[50],
-            ),
-            // textCapitaliation: https://api.flutter.dev/flutter/material/TextField/textCapitalization.html
-            // automatic capilation of first letter <3
-            textCapitalization: TextCapitalization.words,
-          ),
-
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          actions: [
-            // Button to Cancel Editing
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text('CANCEL'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.grey[600],
-              ),
-            ),
-
-            // Button to add interest
-            ElevatedButton(
-              onPressed: () async {
-                // If there's a text, and it's not just spaces,
-                // .trim: https://api.flutter.dev/flutter/dart-core/String/trim.html
-                if (styleController.text.trim().isNotEmpty) {
-                  final newStyle = styleController.text.trim();
-                  await context.read<UserProvider>().addTravelStyle(newStyle);
-                }
-                Navigator.of(context).pop();
-              },
-              // Styling the button for Add Travel Style
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color.fromARGB(255, 37, 137, 152),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+        context: context,
+        builder: (BuildContext context) {
+          // AlertDialog: https://api.flutter.dev/flutter/material/AlertDialog-class.html
+          return StatefulBuilder(
+            builder: (BuildContext context, StateSetter setModalState) {
+              return AlertDialog(
+                // https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
+                backgroundColor: Colors.white,
+                // Header for the typing field
+                title: Row(
+                  children: [
+                    Icon(Icons.luggage,
+                        color: const Color.fromARGB(255, 37, 137, 152)),
+                    SizedBox(width: 10),
+                    Text('Add Travel Styles'),
+                  ],
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              ),
-              child: Text('ADD'),
-            ),
-          ],
-          actionsPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        );
-      },
-    );
+                // TextField for User Inputs na ito
+                content: Container(
+                  width: double.maxFinite,
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _predefinedTravelStyles.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      childAspectRatio: 3,
+                    ),
+                    itemBuilder: (context, index) {
+                      final style = _predefinedTravelStyles[index];
+                      final isSelected = selectedStyles.contains(style);
+
+                      // AnimatedContainer: https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html
+                      // animate changes in container
+                      return AnimatedContainer(
+                        duration: Duration(milliseconds: 200),
+                        curve: Curves.easeInOut, // Animation curve
+                        transform: isSelected // Transform property
+                            ? (Matrix4.identity()..scale(1.03))
+                            : Matrix4.identity(),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          border: isSelected
+                              ? Border.all(
+                                  color: const Color.fromRGBO(53, 214, 237, 1),
+                                  width: 2,
+                                )
+                              : Border.all(color: Colors.transparent),
+                          // create a shadow effect
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: Colors.teal.withOpacity(0.3),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 3),
+                                  )
+                                ]
+                              : [],
+                          color:
+                              isSelected ? Colors.blue[50] : Colors.grey[100],
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          // onTap event
+                          onTap: () {
+                            setModalState(() {
+                              // toggle the selection
+                              if (isSelected) {
+                                selectedStyles.remove(style);
+                              } else {
+                                selectedStyles.add(style);
+                              }
+                            });
+                          },
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // AnimatedOpacity: https://api.flutter.dev/flutter/widgets/AnimatedOpacity-class.html
+                                // animate the opacity of the check icon
+                                AnimatedOpacity(
+                                  opacity: isSelected ? 1.0 : 0.0,
+                                  duration: Duration(milliseconds: 200),
+                                  child: Icon(Icons.check_circle,
+                                      color: const Color.fromARGB(
+                                          255, 37, 137, 152),
+                                      size: 18),
+                                ),
+                                if (isSelected) SizedBox(width: 6),
+                                // display travel style name
+                                Text(
+                                  style,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? const Color.fromARGB(
+                                            255, 37, 137, 152)
+                                        : Colors.grey[800],
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // Button to Cancel Editing
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('CANCEL'),
+                  ),
+                  // Button to add interest
+                  ElevatedButton(
+                    onPressed: () async {
+                      if (selectedStyles.isNotEmpty) {
+                        for (final style in selectedStyles) {
+                          await context.read<UserProvider>().addInterest(style);
+                        }
+                      }
+                      Navigator.pop(context);
+                    },
+                    // Styling the button for Add Interest
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                      foregroundColor: Colors.white,
+                    ),
+                    child: Text('ADD SELECTED'),
+                  ),
+                ],
+              );
+            },
+          );
+        });
   }
 
   // Widget to display user interests
