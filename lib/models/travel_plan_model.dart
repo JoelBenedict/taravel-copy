@@ -10,7 +10,6 @@ class TravelPlan {
   String userId;
   List<String> sharedWith;
   
-  // Optional fields
   String? flightDetails;
   String? accommodation;
   String? notes;
@@ -32,7 +31,6 @@ class TravelPlan {
     this.itineraries,
   });
 
-  // Convert to Map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'name': name,
@@ -49,7 +47,6 @@ class TravelPlan {
     };
   }
 
-  // Create from Firestore document
   factory TravelPlan.fromFirestore(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
     
