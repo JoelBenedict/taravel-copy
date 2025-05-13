@@ -32,29 +32,28 @@ class _ProfilePageState extends State<ProfilePage> {
   // FOR PHONE NUMBER VALIDATION KINEME
   String _selectedCountryCode = '+63'; // Default ay PH syempre
   List<String> _countryCodes = [
-    '+1',    // USA/Canada
-    '+44',   // UK
-    '+61',   // Australia
-    '+63',   // Philippines
-    '+65',   // Singapore
-    '+81',   // Japan
-    '+82',   // South Korea
-    '+91',   // India
-    '+86',   // China
-    '+33',   // France
-    '+49',   // Germany
-    '+39',   // Italy
-    '+34',   // Spain
-    '+52',   // Mexico
-    '+55',   // Brazil
-    '+60',   // Malaysia
-    '+66',   // Thailand
-    '+84',   // Vietnam
-    '+62',   // Indonesia
-    '+64'    // New Zealand
+    '+1', // USA/Canada
+    '+44', // UK
+    '+61', // Australia
+    '+63', // Philippines
+    '+65', // Singapore
+    '+81', // Japan
+    '+82', // South Korea
+    '+91', // India
+    '+86', // China
+    '+33', // France
+    '+49', // Germany
+    '+39', // Italy
+    '+34', // Spain
+    '+52', // Mexico
+    '+55', // Brazil
+    '+60', // Malaysia
+    '+66', // Thailand
+    '+84', // Vietnam
+    '+62', // Indonesia
+    '+64' // New Zealand
   ];
 
-  // Add these lists to the _ProfilePageState class
   final List<String> _predefinedInterests = [
     'Hiking',
     'Food',
@@ -231,7 +230,9 @@ class _ProfilePageState extends State<ProfilePage> {
                       _profileImageBytes = null;
                     });
                     // Clear the profile image in Firestore
-                  await context.read<UserProvider>().updateUserField('profileImageBase64', null);
+                    await context
+                        .read<UserProvider>()
+                        .updateUserField('profileImageBase64', null);
                   },
                 ),
             ],
@@ -248,32 +249,33 @@ class _ProfilePageState extends State<ProfilePage> {
       // Show loading indicator
       showDialog(
         context: context,
-        barrierDismissible: false, // user can;t dismiss the dialog ket mag tap outside
+        barrierDismissible:
+            false, // user can;t dismiss the dialog ket mag tap outside
         builder: (BuildContext context) {
           return const Center(
             child: CircularProgressIndicator(), //Loading
           );
         },
       );
-      
+
       // Uploading the image
-      String result = await context.read<UserProvider>().uploadProfileImage(imageFile);
-      
+      String result =
+          await context.read<UserProvider>().uploadProfileImage(imageFile);
+
       // Close loading indicator na screen
       Navigator.pop(context);
-      
+
       // Reload the profile image
       // After saving the image to Firestore
-        // Kunin yung updated data sa firestore
-        // Convert it to binary
-        // Display the new Image
+      // Kunin yung updated data sa firestore
+      // Convert it to binary
+      // Display the new Image
       // Done para makita agad ni user yung changes, kanina kasi ayaw like need pang logout then login
       await _loadProfileImage();
-
     } catch (e) {
       // Close loading indicator
       Navigator.pop(context);
-      
+
       // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -427,8 +429,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   opacity: isSelected ? 1.0 : 0.0,
                                   duration: const Duration(milliseconds: 200),
                                   child: const Icon(Icons.check_circle,
-                                      color: Color.fromARGB(
-                                          255, 37, 137, 152),
+                                      color: Color.fromARGB(255, 37, 137, 152),
                                       size: 18),
                                 ),
                                 if (isSelected) const SizedBox(width: 6),
@@ -579,8 +580,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                   opacity: isSelected ? 1.0 : 0.0,
                                   duration: const Duration(milliseconds: 200),
                                   child: const Icon(Icons.check_circle,
-                                      color: Color.fromARGB(
-                                          255, 37, 137, 152),
+                                      color: Color.fromARGB(255, 37, 137, 152),
                                       size: 18),
                                 ),
                                 if (isSelected) const SizedBox(width: 6),
@@ -616,7 +616,9 @@ class _ProfilePageState extends State<ProfilePage> {
                     onPressed: () async {
                       if (selectedStyles.isNotEmpty) {
                         for (final style in selectedStyles) {
-                          await context.read<UserProvider>().addTravelStyle(style);
+                          await context
+                              .read<UserProvider>()
+                              .addTravelStyle(style);
                         }
                       }
                       Navigator.pop(context);
@@ -723,7 +725,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           shape: BoxShape.circle,
                           color: Color.fromARGB(255, 37, 137, 152),
                         ),
-                        child: const Icon(Icons.add, color: Colors.white, size: 12),
+                        child: const Icon(Icons.add,
+                            color: Colors.white, size: 12),
                       ),
                       backgroundColor: Colors.blue[50],
                       side: BorderSide(color: Colors.blue[100]!),
@@ -834,7 +837,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           shape: BoxShape.circle,
                           color: Color.fromARGB(255, 37, 137, 152),
                         ),
-                        child: const Icon(Icons.add, color: Colors.white, size: 12),
+                        child: const Icon(Icons.add,
+                            color: Colors.white, size: 12),
                       ),
                       backgroundColor: Colors.blue[50],
                       side: BorderSide(color: Colors.blue[100]!),
@@ -980,12 +984,13 @@ class _ProfilePageState extends State<ProfilePage> {
           _firstNameController.text = userData['firstName'] ?? '';
           _lastNameController.text = userData['lastName'] ?? '';
 
-          if (userData['phoneNumber'] != null && userData['phoneNumber'].toString().isNotEmpty) {
+          if (userData['phoneNumber'] != null &&
+              userData['phoneNumber'].toString().isNotEmpty) {
             _parsePhoneNumber(userData['phoneNumber']);
           } else {
             _phoneController.text = '';
           }
-          
+
           _notificationGapController.text =
               (userData['notificationGap'] ?? 3).toString();
 
@@ -1044,7 +1049,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             // it will treated as ImageProvider
 
                             // if imageFile == null, just put initials inside the circle
-                            child: (_profileImageBytes == null && imageFile == null)
+                            child: (_profileImageBytes == null &&
+                                    imageFile == null)
                                 ? Text(
                                     userData['firstName'] != null &&
                                             userData['lastName'] != null
@@ -1052,8 +1058,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                         : '',
                                     style: const TextStyle(
                                       fontSize: 40,
-                                      color: Color.fromRGBO(
-                                          53, 214, 237, 1.000),
+                                      color:
+                                          Color.fromRGBO(53, 214, 237, 1.000),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   )
@@ -1120,16 +1126,14 @@ class _ProfilePageState extends State<ProfilePage> {
                           const Row(
                             children: [
                               Icon(Icons.person,
-                                  color:
-                                      Color.fromARGB(255, 37, 137, 152)),
+                                  color: Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Personal Information',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color:
-                                      Color.fromARGB(255, 37, 137, 152),
+                                  color: Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
@@ -1200,23 +1204,21 @@ class _ProfilePageState extends State<ProfilePage> {
                           const Row(
                             children: [
                               Icon(Icons.notifications,
-                                  color:
-                                      Color.fromARGB(255, 37, 137, 152)),
+                                  color: Color.fromARGB(255, 37, 137, 152)),
                               SizedBox(width: 10),
                               Text(
                                 'Notification Settings',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color:
-                                      Color.fromARGB(255, 37, 137, 152),
+                                  color: Color.fromARGB(255, 37, 137, 152),
                                 ),
                               ),
                             ],
                           ),
 
                           const SizedBox(height: 20),
-    
+
                           Row(
                             children: [
                               Expanded(
@@ -1236,8 +1238,7 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 child: const Icon(
                                   Icons.notifications_active,
-                                  color:
-                                      Color.fromARGB(255, 37, 137, 152),
+                                  color: Color.fromARGB(255, 37, 137, 152),
                                   size: 28,
                                 ),
                               ),
@@ -1272,7 +1273,6 @@ class _ProfilePageState extends State<ProfilePage> {
                           Row(
                             children: [
                               Expanded(
-
                                 // TEXTS SA LEFT
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1281,7 +1281,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                       'Profile Visibility',
                                       style: TextStyle(
                                         fontSize: 14,
-                                        color: Color.fromARGB(255, 37, 137, 152),
+                                        color:
+                                            Color.fromARGB(255, 37, 137, 152),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -1309,11 +1310,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                             .updateUserField('isPublic', value);
                                       }
                                     : null,
-                                activeColor: const Color.fromARGB(255, 37, 137, 152),
+                                activeColor:
+                                    const Color.fromARGB(255, 37, 137, 152),
                                 activeTrackColor: Colors.blue[100],
                               ),
                             ],
-                          ),                         
+                          ),
                         ],
                       ),
                     ),
@@ -1384,7 +1386,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
             filled: true,
             fillColor: enabled ? Colors.blue[50] : Colors.grey[100],
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
       ],
@@ -1512,7 +1515,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
             ),
-            
+
             // Phone number field
             Expanded(
               child: TextField(
@@ -1563,10 +1566,11 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     borderSide: BorderSide(color: Colors.grey[300]!),
                   ),
-                  
+
                   filled: true,
                   fillColor: enabled ? Colors.blue[50] : Colors.grey[100],
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 ),
               ),
             ),
@@ -1590,5 +1594,3 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-
-  

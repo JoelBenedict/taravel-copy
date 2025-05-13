@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -163,10 +162,10 @@ class UserProvider with ChangeNotifier {
   Future<String> uploadProfileImage(File imageFile) async {
     if (_userId != null) {
       try {
-        String result = await firebaseService.uploadProfileImageAsBase64(_userId!, imageFile);
+        String result = await firebaseService.uploadProfileImageAsBase64(
+            _userId!, imageFile);
         notifyListeners();
         return result;
-        
       } catch (e) {
         print('Error uploading image: $e');
         return "Error uploading image: $e";
@@ -174,12 +173,13 @@ class UserProvider with ChangeNotifier {
     }
     return "User ID not set";
   }
-  
+
   // getting the ProfileImage when it changes
   Future<Uint8List?> getProfileImage() async {
     if (_userId != null) {
       // Uint8List: https://api.flutter.dev/flutter/dart-typed_data/Uint8List-class.html
-      Uint8List? imageBytes = await firebaseService.getProfileImageFromBase64(_userId!);
+      Uint8List? imageBytes =
+          await firebaseService.getProfileImageFromBase64(_userId!);
       notifyListeners();
       return imageBytes;
     }

@@ -254,18 +254,20 @@ class FirebaseUserAPI {
   }
 
   // Storing image as Base64 sa Firestore
-  Future<String> uploadProfileImageAsBase64(String userId, File imageFile) async {
+  Future<String> uploadProfileImageAsBase64(
+      String userId, File imageFile) async {
     try {
       // Convert image to Base64
       List<int> imageBytes = await imageFile.readAsBytes();
       // base64Encode: https://api.flutter.dev/flutter/dart-convert/base64Encode.html
       String base64Image = base64Encode(imageBytes);
-      
+
       // Store Base64 string in Firestore
-      await db.collection('users').doc(userId).update({
-        'profileImageBase64': base64Image
-      });
-      
+      await db
+          .collection('users')
+          .doc(userId)
+          .update({'profileImageBase64': base64Image});
+
       return "Successfully uploaded image as Base64!";
     } catch (e) {
       print('Error converting/uploading image: $e');
@@ -286,9 +288,77 @@ class FirebaseUserAPI {
         }
       }
       return null;
-
     } catch (e) {
       print('Error retrieving image: $e');
+      return null;
+    }
+  }
+
+  // Share a travel plan with a user
+  Future<String> shareTravelPlan(String planId, String userId) async {
+    try {
+      await db.collection('travelPlans').doc(planId).update({
+        'sharedWith': FieldValue.arrayUnion(
+            [userId]) // Add the user to the sharedWith list
+      });
+      return "Successfully shared travel plan!";
+    } on FirebaseException catch (e) {
+      return "Error sharing plan: ${e.message}";
+    }
+  }
+
+  // Unshare a travel plan with a user
+  Future<String> unshareTravelPlan(String planId, String userId) async {
+    try {
+      await db.collection('travelPlans').doc(planId).update({
+        'sharedWith': FieldValue.arrayRemove(
+            [userId]) // Remove the user from the sharedWith list
+      });
+      return "Successfully unshared travel plan!";
+    } on FirebaseException catch (e) {
+      return "Error unsharing plan: ${e.message}";
+    }
+  }
+
+  // Get user by username
+  Future<Map<String, dynamic>?> getUserByUsername(String username) async {
+    try {
+      final query = await db
+          .collection('users')
+          .where('userName', isEqualTo: username)
+          .limit(1)
+          .get();
+
+      if (query.docs.isEmpty) return null;
+
+      final doc = query.docs.first;
+      return {
+        'id': doc.id,
+        'userName': doc['userName'],
+        'firstName': doc['firstName'],
+        'lastName': doc['lastName'],
+      };
+    } catch (e) {
+      print("Error getting user by username: $e");
+      return null;
+    }
+  }
+
+  // Get user by ID
+  Future<Map<String, dynamic>?> getUserById(String userId) async {
+    try {
+      final doc = await db.collection('users').doc(userId).get();
+      if (!doc.exists) return null;
+
+      final data = doc.data() as Map<String, dynamic>;
+      return {
+        'id': doc.id,
+        'userName': data['userName'] ?? 'Unknown',
+        'firstName': data['firstName'] ?? '',
+        'lastName': data['lastName'] ?? '',
+      };
+    } catch (e) {
+      print("Error getting user by ID: $e");
       return null;
     }
   }

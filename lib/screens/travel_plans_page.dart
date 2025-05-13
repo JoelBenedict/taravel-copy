@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/models/travel_plan_model.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
-import 'package:uuid/uuid.dart';
+import 'package:travel_planning_app/screens/share_plan_page.dart';
 import 'package:travel_planning_app/screens/itinerary_page.dart';
 
 class TravelPlansPage extends StatefulWidget {
@@ -48,14 +48,14 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
 
   String _formatDateRange(DateTimeRange? range) {
     if (range == null) return 'Select Date Range';
-    
+
     // to check if ang input ni user ay same date
-    if (range.start.year == range.end.year && 
-        range.start.month == range.end.month && 
+    if (range.start.year == range.end.year &&
+        range.start.month == range.end.month &&
         range.start.day == range.end.day) {
       return DateFormat('MMM d, yyyy').format(range.start);
     }
-    
+
     final startDate = DateFormat('MMM d, yyyy').format(range.start);
     final endDate = DateFormat('MMM d, yyyy').format(range.end);
     return '$startDate - $endDate';
@@ -109,12 +109,13 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
 
     try {
       final provider = Provider.of<TravelPlanProvider>(context, listen: false);
-      
+
       final bool isEdit = _editingPlanId != null;
 
       if (isEdit) {
-        final existingPlan = provider.travelPlans.firstWhere((plan) => plan.id == _editingPlanId);
-        
+        final existingPlan = provider.travelPlans
+            .firstWhere((plan) => plan.id == _editingPlanId);
+
         final updatedPlan = TravelPlan(
           id: existingPlan.id,
           name: _tripNameController.text,
@@ -123,13 +124,15 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
           location: _locationController.text,
           userId: existingPlan.userId,
           sharedWith: existingPlan.sharedWith,
-          flightDetails: _showAdditionalFields ? _flightDetailsController.text : null,
-          accommodation: _showAdditionalFields ? _accommodationController.text : null,
+          flightDetails:
+              _showAdditionalFields ? _flightDetailsController.text : null,
+          accommodation:
+              _showAdditionalFields ? _accommodationController.text : null,
           notes: _showAdditionalFields ? _notesController.text : null,
           checklist: existingPlan.checklist,
           itineraries: existingPlan.itineraries,
         );
-        
+
         await provider.updateTravelPlan(updatedPlan);
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Travel plan updated successfully!')));
@@ -157,14 +160,15 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
       setState(() {
         _selectedDateRange = null;
         _showAdditionalFields = false;
-        _editingPlanId = null; 
+        _editingPlanId = null;
       });
 
       Navigator.pop(context);
     } catch (e) {
       final isEdit = _editingPlanId != null;
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error ${isEdit ? "updating" : "creating"} travel plan: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(
+              'Error ${isEdit ? "updating" : "creating"} travel plan: $e')));
     }
   }
 
@@ -180,7 +184,16 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
     }
   }
 
+  // In your _editTravelPlan method in travel_plans_page.dart:
   void _editTravelPlan(TravelPlan plan) {
+    final provider = Provider.of<TravelPlanProvider>(context, listen: false);
+    if (!provider.isOwner(plan)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('You can only edit your own plans')),
+      );
+      return;
+    }
+
     _tripNameController.text = plan.name;
     _locationController.text = plan.location;
     _flightDetailsController.text = plan.flightDetails ?? '';
@@ -192,7 +205,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
       _showAdditionalFields = plan.flightDetails != null ||
           plan.accommodation != null ||
           plan.notes != null;
-      _editingPlanId = plan.id; 
+      _editingPlanId = plan.id;
     });
 
     _showCreatePlanBottomSheet(isEdit: true);
@@ -443,7 +456,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                   ],
                   SizedBox(height: 20),
                   MaterialButton(
-                    onPressed: _saveTravelPlan, // Directly call save without routing tricks
+                    onPressed:
+                        _saveTravelPlan, // Directly call save without routing tricks
                     height: 50,
                     minWidth: double.infinity,
                     color: Color.fromARGB(255, 0, 180, 230),
@@ -572,16 +586,19 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                       itemCount: travelPlanProvider.travelPlans.length,
                       itemBuilder: (context, index) {
                         final plan = travelPlanProvider.travelPlans[index];
-                        
+
                         // Format date(s) - show single date if start and end are the same
                         String dateText;
                         if (plan.startDate.year == plan.endDate.year &&
                             plan.startDate.month == plan.endDate.month &&
                             plan.startDate.day == plan.endDate.day) {
-                          dateText = DateFormat('MMM d, yyyy').format(plan.startDate);
+                          dateText =
+                              DateFormat('MMM d, yyyy').format(plan.startDate);
                         } else {
-                          final startDate = DateFormat('MMM d, yyyy').format(plan.startDate);
-                          final endDate = DateFormat('MMM d, yyyy').format(plan.endDate);
+                          final startDate =
+                              DateFormat('MMM d, yyyy').format(plan.startDate);
+                          final endDate =
+                              DateFormat('MMM d, yyyy').format(plan.endDate);
                           dateText = '$startDate - $endDate';
                         }
 
@@ -616,6 +633,19 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
+                                if (travelPlanProvider.isOwner(plan))
+                                  IconButton(
+                                    icon: const Icon(Icons.share,
+                                        color:
+                                            Color.fromRGBO(53, 214, 237, 1.0)),
+                                    onPressed: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            SharePlanPage(planId: plan.id),
+                                      ),
+                                    ),
+                                  ),
                                 if (travelPlanProvider.isOwner(plan))
                                   IconButton(
                                     icon: const Icon(Icons.edit,
