@@ -504,7 +504,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     onPressed: () async {
                       if (selectedStyles.isNotEmpty) {
                         for (final style in selectedStyles) {
-                          await context.read<UserProvider>().addInterest(style);
+                          await context.read<UserProvider>().addTravelStyle(style);
                         }
                       }
                       Navigator.pop(context);
