@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +18,10 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   File? imageFile; // Temporary storage for the local image file
+  // Add a new variable to store the decoded profile image
+  // Uint8List: https://api.flutter.dev/flutter/dart-typed_data/Uint8List-class.html
+  // a list of unsigned 8-bit integers
+  Uint8List? _profileImageBytes;
   bool _isEditing = false; // Kung in edit mode ba or not
   late TextEditingController _firstNameController; // Controller for firstName
   late TextEditingController _lastNameController; // Controller for lastName
@@ -74,6 +80,18 @@ class _ProfilePageState extends State<ProfilePage> {
         // https://stackoverflow.com/questions/73408146/how-to-set-user-id-and-propeties-in-firebase-analytics-flutter
         context.read<UserProvider>().setUserId(currentUser.uid);
         print("User ID: ${currentUser.uid}");
+        _loadProfileImage();
+      });
+    }
+  }
+
+  // Loading the profile Image
+  Future<void> _loadProfileImage() async {
+    final imageBytes = await context.read<UserProvider>().getProfileImage();
+    // If there's an existing image in the firebase, set it
+    if (imageBytes != null) {
+      setState(() {
+        _profileImageBytes = imageBytes;
       });
     }
   }
@@ -132,9 +150,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   final image = await ImagePicker().pickImage(
                     source: ImageSource.camera,
                   );
-                  setState(() {
-                    imageFile = image == null ? null : File(image.path);
-                  });
+                  if (image != null) {
+                    setState(() {
+                      imageFile = File(image.path);
+                    });
+                    // Upload image to Firestore
+                    await _uploadProfileImage(File(image.path));
+                  }
                 },
               ),
 
@@ -148,23 +170,30 @@ class _ProfilePageState extends State<ProfilePage> {
                   final image = await ImagePicker().pickImage(
                     source: ImageSource.gallery,
                   );
-                  setState(() {
-                    imageFile = image == null ? null : File(image.path);
-                  });
+                  if (image != null) {
+                    setState(() {
+                      imageFile = File(image.path);
+                    });
+                    // Upload image to Firestore
+                    await _uploadProfileImage(File(image.path));
+                  }
                 },
               ),
 
               // If image exists, create a way to delete it
-              if (imageFile != null)
+              if (imageFile != null && _profileImageBytes != null)
                 ListTile(
                   leading: Icon(Icons.delete,
                       color: const Color.fromARGB(255, 18, 92, 123)),
                   title: Text('Remove Photo'),
-                  onTap: () {
+                  onTap: () async {
                     Navigator.pop(context);
                     setState(() {
                       imageFile = null;
+                      _profileImageBytes = null;
                     });
+                    // Clear the profile image in Firestore
+                  await context.read<UserProvider>().updateUserField('profileImageBase64', null);
                   },
                 ),
             ],
@@ -172,6 +201,48 @@ class _ProfilePageState extends State<ProfilePage> {
         );
       },
     );
+  }
+
+  // Add a method to handle image upload
+  Future<void> _uploadProfileImage(File imageFile) async {
+    // imageFile = image file that the user selected or taken kung camera ginamit
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false, // user can;t dismiss the dialog ket mag tap outside
+        builder: (BuildContext context) {
+          return Center(
+            child: CircularProgressIndicator(), //Loading
+          );
+        },
+      );
+      
+      // Uploading the image
+      String result = await context.read<UserProvider>().uploadProfileImage(imageFile);
+      
+      // Close loading indicator na screen
+      Navigator.pop(context);
+      
+      // Reload the profile image
+      // After saving the image to Firestore
+        // Kunin yung updated data sa firestore
+        // Convert it to binary
+        // Display the new Image
+      // Done para makita agad ni user yung changes, kanina kasi ayaw like need pang logout then login
+      await _loadProfileImage();
+      
+    } catch (e) {
+      // Close loading indicator
+      Navigator.pop(context);
+      
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to update profile image: $e'),
+        ),
+      );
+    }
   }
 
   // Method to save edited user data
@@ -914,10 +985,11 @@ class _ProfilePageState extends State<ProfilePage> {
                             backgroundColor: Colors.white,
 
                             // if merong profileImage, set it, otherwise, check if may imageFile
-                            backgroundImage: profileImageUrl != null
-                                // NetworkImage: https://api.flutter.dev/flutter/painting/NetworkImage-class.html
+                            backgroundImage: _profileImageBytes != null
+                                // MemoryImage: https://api.flutter.dev/flutter/painting/MemoryImage-class.html
+                                // Decodes the given Uint8List buffer as an image
                                 // Used for loading images from a remote URL
-                                ? NetworkImage(profileImageUrl)
+                                ? MemoryImage(_profileImageBytes!)
                                 // if may imageFile, set it, otherwise, set it to null
                                 : (imageFile != null
                                     ? FileImage(imageFile!)
@@ -929,7 +1001,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             // it will treated as ImageProvider
 
                             // if imageFile == null, just put initials inside the circle
-                            child: profileImageUrl == null && imageFile == null
+                            child: (_profileImageBytes == null && imageFile == null)
                                 ? Text(
                                     userData['firstName'] != null &&
                                             userData['lastName'] != null

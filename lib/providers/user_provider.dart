@@ -175,10 +175,13 @@ class UserProvider with ChangeNotifier {
     return "User ID not set";
   }
   
-  // Getting the profileImage as Uint8List from base64
+  // getting the ProfileImage when it changes
   Future<Uint8List?> getProfileImage() async {
     if (_userId != null) {
-      return await firebaseService.getProfileImageFromBase64(_userId!);
+      // Uint8List: https://api.flutter.dev/flutter/dart-typed_data/Uint8List-class.html
+      Uint8List? imageBytes = await firebaseService.getProfileImageFromBase64(_userId!);
+      notifyListeners();
+      return imageBytes;
     }
     return null;
   }
