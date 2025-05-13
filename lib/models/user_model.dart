@@ -9,7 +9,7 @@ class TaravelUser {
   List<Map<String, dynamic>> travelStyles = [];
   List<String> friends = [];
   int notificationGap;
-  String? profileImageUrl;
+   String? profileImageBase64;
   bool isPublic;
 
   TaravelUser({
@@ -23,7 +23,7 @@ class TaravelUser {
     this.travelStyles = const [],
     this.friends = const [],
     this.notificationGap = 3,
-    this.profileImageUrl,
+    this.profileImageBase64,
     this.isPublic = true,
   });
 
@@ -39,7 +39,7 @@ class TaravelUser {
       travelStyles: json['travelStyles'],
       friends: json['friends'],
       notificationGap: json['notificationGap'],
-      profileImageUrl: json['profileImageUrl'],
+      profileImageBase64: json['profileImageBase64'],
       isPublic: json['isPublic'] ?? true,
     );
   }
@@ -55,7 +55,7 @@ class TaravelUser {
       'travelStyles': travelStyles,
       'friends': friends,
       'notificationGap': notificationGap,
-      'profileImageUrl': profileImageUrl,
+      'profileImageBase64': profileImageBase64,
       'isPublic': isPublic,
     };
   }
