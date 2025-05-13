@@ -154,12 +154,4 @@ class UserProvider with ChangeNotifier {
     }
     return [];
   }
-
-  Future<void> updateProfileImage(String base64Image) async {
-    if (_userId != null) {
-      String message = await firebaseService.updateUserField(_userId!, 'profileImageBase64', base64Image);
-      print(message);
-      notifyListeners();
-    }
-  }
 }
