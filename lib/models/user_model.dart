@@ -10,6 +10,7 @@ class TaravelUser {
   List<String> friends = [];
   int notificationGap;
   String? profileImageUrl;
+  bool isPublic;
 
   TaravelUser({
     this.id,
@@ -23,6 +24,7 @@ class TaravelUser {
     this.friends = const [],
     this.notificationGap = 3,
     this.profileImageUrl,
+    this.isPublic = true,
   });
 
   factory TaravelUser.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class TaravelUser {
       friends: json['friends'],
       notificationGap: json['notificationGap'],
       profileImageUrl: json['profileImageUrl'],
+      isPublic: json['isPublic'] ?? true,
     );
   }
 
@@ -53,6 +56,7 @@ class TaravelUser {
       'friends': friends,
       'notificationGap': notificationGap,
       'profileImageUrl': profileImageUrl,
+      'isPublic': isPublic,
     };
   }
 }

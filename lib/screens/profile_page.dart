@@ -185,6 +185,7 @@ class _ProfilePageState extends State<ProfilePage> {
         'lastName': _lastNameController.text,
         'phoneNumber': _phoneController.text,
         'notificationGap': int.tryParse(_notificationGapController.text) ?? 3,
+        'isPublic': userData['isPublic'] ?? true,
       };
 
       // Updating all fields
@@ -1103,7 +1104,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           ),
 
                           SizedBox(height: 20),
-
+    
                           Row(
                             children: [
                               Expanded(
@@ -1130,6 +1131,77 @@ class _ProfilePageState extends State<ProfilePage> {
                               ),
                             ],
                           ),
+
+                          Divider(
+                              height: 40,
+                              thickness: 1,
+                              color: Colors.grey[200]),
+
+                          // PRIVACY SETTINGS
+                          Row(
+                            children: [
+                              Icon(Icons.privacy_tip,
+                                  color: const Color.fromARGB(255, 37, 137, 152)),
+                              SizedBox(width: 10),
+                              Text(
+                                'Privacy Settings',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color.fromARGB(255, 37, 137, 152),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          SizedBox(height: 20),
+
+                          // Public/Private profile toggle
+                          Row(
+                            children: [
+                              Expanded(
+
+                                // TEXTS SA LEFT
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Profile Visibility',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: const Color.fromARGB(255, 37, 137, 152),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      userData['isPublic'] ?? true
+                                          ? 'Your profile is visible to other users'
+                                          : 'Your profile is private',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.grey[800],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              // SWITCH SA RIGHT
+                              Switch(
+                                value: userData['isPublic'] ?? true,
+                                onChanged: _isEditing
+                                    ? (value) async {
+                                        await context
+                                            .read<UserProvider>()
+                                            .updateUserField('isPublic', value);
+                                      }
+                                    : null,
+                                activeColor: const Color.fromARGB(255, 37, 137, 152),
+                                activeTrackColor: Colors.blue[100],
+                              ),
+                            ],
+                          ),                         
                         ],
                       ),
                     ),
