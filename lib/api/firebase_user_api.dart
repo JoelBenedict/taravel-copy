@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
@@ -246,6 +250,46 @@ class FirebaseUserAPI {
     } catch (e) {
       print("Error getting current user friends: $e");
       return [];
+    }
+  }
+
+  // Storing image as Base64 sa Firestore
+  Future<String> uploadProfileImageAsBase64(String userId, File imageFile) async {
+    try {
+      // Convert image to Base64
+      List<int> imageBytes = await imageFile.readAsBytes();
+      // base64Encode: https://api.flutter.dev/flutter/dart-convert/base64Encode.html
+      String base64Image = base64Encode(imageBytes);
+      
+      // Store Base64 string in Firestore
+      await db.collection('users').doc(userId).update({
+        'profileImageBase64': base64Image
+      });
+      
+      return "Successfully uploaded image as Base64!";
+    } catch (e) {
+      print('Error converting/uploading image: $e');
+      return "Error uploading image: $e";
+    }
+  }
+
+  // Retrieving and decoding the Base64 image galing sa Firestore
+  Future<Uint8List?> getProfileImageFromBase64(String userId) async {
+    try {
+      DocumentSnapshot doc = await db.collection('users').doc(userId).get();
+      if (doc.exists && doc.data() != null) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        if (data.containsKey('profileImageBase64')) {
+          String base64Image = data['profileImageBase64'];
+          // base64Decode: https://api.flutter.dev/flutter/dart-convert/Base64Decoder-class.html
+          return base64Decode(base64Image);
+        }
+      }
+      return null;
+
+    } catch (e) {
+      print('Error retrieving image: $e');
+      return null;
     }
   }
 }

@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../api/firebase_user_api.dart';
@@ -153,5 +157,29 @@ class UserProvider with ChangeNotifier {
       return await firebaseService.getCurrentUserFriends(_userId!);
     }
     return [];
+  }
+
+  // Uploading profileImage as base 64 na i2
+  Future<String> uploadProfileImage(File imageFile) async {
+    if (_userId != null) {
+      try {
+        String result = await firebaseService.uploadProfileImageAsBase64(_userId!, imageFile);
+        notifyListeners();
+        return result;
+        
+      } catch (e) {
+        print('Error uploading image: $e');
+        return "Error uploading image: $e";
+      }
+    }
+    return "User ID not set";
+  }
+  
+  // Getting the profileImage as Uint8List from base64
+  Future<Uint8List?> getProfileImage() async {
+    if (_userId != null) {
+      return await firebaseService.getProfileImageFromBase64(_userId!);
+    }
+    return null;
   }
 }
