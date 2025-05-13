@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/providers/user_provider.dart';
 import '../common/drawer.dart';
+import 'package:flutter/services.dart';
 
 class ProfilePage extends StatefulWidget {
   @override
@@ -28,6 +29,31 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController _phoneController; // Controller for phoneNumber
   late TextEditingController
       _notificationGapController; // Controller for notifGap (how many days kineme)
+
+  // FOR PHONE NUMBER VALIDATION KINEME
+  String _selectedCountryCode = '+63'; // Default ay PH syempre
+  List<String> _countryCodes = [
+    '+1',    // USA/Canada
+    '+44',   // UK
+    '+61',   // Australia
+    '+63',   // Philippines
+    '+65',   // Singapore
+    '+81',   // Japan
+    '+82',   // South Korea
+    '+91',   // India
+    '+86',   // China
+    '+33',   // France
+    '+49',   // Germany
+    '+39',   // Italy
+    '+34',   // Spain
+    '+52',   // Mexico
+    '+55',   // Brazil
+    '+60',   // Malaysia
+    '+66',   // Thailand
+    '+84',   // Vietnam
+    '+62',   // Indonesia
+    '+64'    // New Zealand
+  ];
 
   // Add these lists to the _ProfilePageState class
   final List<String> _predefinedInterests = [
@@ -104,6 +130,19 @@ class _ProfilePageState extends State<ProfilePage> {
     _phoneController.dispose();
     _notificationGapController.dispose();
     super.dispose();
+  }
+
+  // Parsing yung number input sa country code na +63
+  void _parsePhoneNumber(String fullPhoneNumber) {
+    if (fullPhoneNumber.isNotEmpty) {
+      // If the number already starts with +63, tanggalin yon since ang gusto lang phoneController ay yung number w/o country code
+      if (fullPhoneNumber.startsWith(_selectedCountryCode)) {
+        _phoneController.text = fullPhoneNumber.substring(3).trim();
+      } else {
+        // Otherwise, just use the number as is
+        _phoneController.text = fullPhoneNumber;
+      }
+    }
   }
 
   // Method to show image picker options
@@ -231,7 +270,7 @@ class _ProfilePageState extends State<ProfilePage> {
         // Display the new Image
       // Done para makita agad ni user yung changes, kanina kasi ayaw like need pang logout then login
       await _loadProfileImage();
-      
+
     } catch (e) {
       // Close loading indicator
       Navigator.pop(context);
@@ -250,11 +289,14 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final userProvider = context.read<UserProvider>();
 
+      // Combine country code with phone number
+      String fullPhoneNumber = '+63' + _phoneController.text;
+
       // Creating a Map of attributes na updateable
       Map<String, dynamic> updatedFields = {
         'firstName': _firstNameController.text,
         'lastName': _lastNameController.text,
-        'phoneNumber': _phoneController.text,
+        'phoneNumber': fullPhoneNumber,
         'notificationGap': int.tryParse(_notificationGapController.text) ?? 3,
         'isPublic': userData['isPublic'] ?? true,
       };
@@ -938,7 +980,13 @@ class _ProfilePageState extends State<ProfilePage> {
           // Set text controller values
           _firstNameController.text = userData['firstName'] ?? '';
           _lastNameController.text = userData['lastName'] ?? '';
-          _phoneController.text = userData['phoneNumber'] ?? '';
+
+          if (userData['phoneNumber'] != null && userData['phoneNumber'].toString().isNotEmpty) {
+            _parsePhoneNumber(userData['phoneNumber']);
+          } else {
+            _phoneController.text = '';
+          }
+          
           _notificationGapController.text =
               (userData['notificationGap'] ?? 3).toString();
 
@@ -1123,11 +1171,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           SizedBox(height: 20),
 
                           // Phone Number
-                          _buildEditableField(
-                            'Phone Number',
-                            _phoneController,
-                            enabled: _isEditing,
-                          ),
+                          _buildPhoneFieldWithCountryCode(_isEditing),
+
                           SizedBox(height: 20),
 
                           // Email (non-editable)
@@ -1424,4 +1469,131 @@ class _ProfilePageState extends State<ProfilePage> {
       ],
     );
   }
+
+  // Widget para sa phone input na may +63 sa gilid
+  Widget _buildPhoneFieldWithCountryCode(bool enabled) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Unang anak: Label
+        Text(
+          'Phone Number',
+          style: TextStyle(
+            fontSize: 14,
+            color: const Color.fromARGB(255, 37, 137, 152),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+
+        SizedBox(height: 8),
+
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Container of +63
+            Container(
+              height: 48,
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: enabled ? Colors.blue[200]! : Colors.grey[300]!,
+                ),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  bottomLeft: Radius.circular(12),
+                ),
+                color: enabled ? Colors.blue[50] : Colors.grey[100],
+              ),
+
+              // Center the +63 text vertically
+              child: Center(
+                child: Text(
+                  '+63',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: enabled ? Colors.grey[800] : Colors.grey[600],
+                  ),
+                ),
+              ),
+            ),
+            
+            // Phone number field
+            Expanded(
+              child: TextField(
+                controller: _phoneController,
+                enabled: enabled,
+                keyboardType: TextInputType.phone,
+                // Para numbers lang
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
+
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey[800],
+                ),
+
+                decoration: InputDecoration(
+                  hintText: 'Phone number',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(color: Colors.blue[200]!),
+                  ),
+
+                  // BorderCases: https://api.flutter.dev/flutter/material/InputDecoration/border.html
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(color: Colors.blue[200]!),
+                  ),
+
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(color: Colors.blue[700]!, width: 2),
+                  ),
+
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    borderSide: BorderSide(color: Colors.grey[300]!),
+                  ),
+                  
+                  filled: true,
+                  fillColor: enabled ? Colors.blue[50] : Colors.grey[100],
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        // Showing a format na pwedeng sundan ni user
+        if (enabled)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, left: 4),
+            child: Text(
+              'Enter number without the country code (e.g. 9123456789)',
+              style: TextStyle(
+                fontSize: 12,
+                color: const Color.fromARGB(255, 39, 164, 206),
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
+
+  
