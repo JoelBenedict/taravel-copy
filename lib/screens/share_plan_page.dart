@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:image_gallery_saver/image_gallery_saver.dart';
+import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
@@ -53,8 +53,8 @@ class _SharePlanPageState extends State<SharePlanPage> {
           await Permission.storage.request(); // Request storage permission
       // Check if permission is granted
       if (status.isGranted) {
-        final result =
-            await ImageGallerySaver.saveImage(buffer); // Save image to gallery
+        final result = await ImageGallerySaverPlus.saveImage(
+            buffer); // Save image to gallery
         if (result['isSuccess']) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('QR code saved to gallery')),
