@@ -128,6 +128,8 @@ class _SharePlanPageState extends State<SharePlanPage> {
   void _onQRScan(QRViewController controller) {
     _qrController = controller;
 
+    final currentUser = FirebaseAuth.instance.currentUser?.uid;
+
     // Start scanning
     controller.scannedDataStream.listen((scanData) async {
       if (scanData.code != null) {
@@ -149,7 +151,7 @@ class _SharePlanPageState extends State<SharePlanPage> {
           // Share the plan with the user
           final travelPlanProvider =
               Provider.of<TravelPlanProvider>(context, listen: false);
-          await travelPlanProvider.sharePlan(widget.planId, userId);
+          await travelPlanProvider.sharePlan(planId, currentUser!);
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Plan shared successfully')),
