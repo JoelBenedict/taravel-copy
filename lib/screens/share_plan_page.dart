@@ -8,7 +8,6 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
-import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 
 class SharePlanPage extends StatefulWidget {
   final String planId;
@@ -22,13 +21,10 @@ class SharePlanPage extends StatefulWidget {
 class _SharePlanPageState extends State<SharePlanPage> {
   final TextEditingController _usernameController =
       TextEditingController(); // Controller for username input
-  QRViewController? _qrController; // QR code scanner controller
-  bool _isScanning = false; // Flag to toggle QR code scanner
 
   @override
   void dispose() {
     _usernameController.dispose();
-    _qrController?.dispose();
     super.dispose();
   }
 
@@ -139,55 +135,6 @@ class _SharePlanPageState extends State<SharePlanPage> {
     }
   }
 
-  // Function to toggle QR code scanner
-  void _toggleScan() {
-    setState(() {
-      _isScanning = !_isScanning;
-    });
-  }
-
-  // Function to handle QR code scan
-  void _onQRScan(QRViewController controller) {
-    _qrController = controller;
-
-    final currentUser = FirebaseAuth.instance.currentUser?.uid;
-
-    // Start scanning
-    controller.scannedDataStream.listen((scanData) async {
-      if (scanData.code != null) {
-        // Check if QR code is not null
-        try {
-          // Decode the QR code data
-          final data = jsonDecode(scanData.code!);
-          final planId = data['planId'];
-          final userId = data['userId'];
-
-          // Check if planId and userId are valid
-          if (planId == widget.planId) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Cannot share with yourself')),
-            );
-            return;
-          }
-
-          // Share the plan with the user
-          final travelPlanProvider =
-              Provider.of<TravelPlanProvider>(context, listen: false);
-          await travelPlanProvider.sharePlan(planId, currentUser!);
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Plan shared successfully')),
-          );
-          Navigator.pop(context);
-        } catch (e) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error sharing plan: $e')),
-          );
-        }
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     // Get the travel plan from the provider
@@ -247,168 +194,142 @@ class _SharePlanPageState extends State<SharePlanPage> {
                     color: Colors.white,
                   ),
                 ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    icon:
-                        const Icon(Icons.qr_code_scanner, color: Colors.white),
-                    onPressed: _toggleScan,
-                  ),
-                ),
               ],
             ),
           ),
         ),
       ),
-      body: _isScanning
-          ? QRView(
-              key: GlobalKey(debugLabel: 'QR'),
-              onQRViewCreated: _onQRScan,
-              overlay: QrScannerOverlayShape(
-                borderColor: Theme.of(context).primaryColor,
-                borderRadius: 10,
-                borderLength: 30,
-                borderWidth: 10,
-                cutOutSize: 300,
-              ),
-            )
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _createSectionCard(
+              title: 'Share via QR Code',
               child: Column(
                 children: [
-                  _createSectionCard(
-                    title: 'Share via QR Code',
-                    child: Column(
-                      children: [
-                        QrImageView(
-                          data: jsonEncode({
-                            'planId': widget.planId,
-                            'userId': currentUser ?? ''
-                          }),
-                          version: QrVersions.auto,
-                          size: 200,
-                        ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: () => _saveQR,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  const Color.fromARGB(255, 0, 180, 230),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              elevation: 5,
-                            ),
-                            child: Text(
-                              'Save QR Code',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  QrImageView(
+                    data: jsonEncode(
+                        {'planId': widget.planId, 'userId': currentUser ?? ''}),
+                    version: QrVersions.auto,
+                    size: 200,
                   ),
-                  const SizedBox(height: 20),
-                  _createSectionCard(
-                    title: 'Share via Username',
-                    child: Column(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color.fromRGBO(63, 202, 227, 0.29),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                                spreadRadius: 5,
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            controller: _usernameController,
-                            decoration: const InputDecoration(
-                              labelText: "Friend's Username",
-                              labelStyle: TextStyle(color: Colors.grey),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.all(15),
-                              prefixIcon: Icon(
-                                Icons.person,
-                                color: Color.fromRGBO(53, 214, 237, 1.000),
-                              ),
-                            ),
-                          ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: () => _saveQR,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(255, 0, 180, 230),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
                         ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: _shareWithUsername,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  const Color.fromARGB(255, 0, 180, 230),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              elevation: 5,
-                            ),
-                            child: Text(
-                              'Share Plan',
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
+                        elevation: 5,
+                      ),
+                      child: Text(
+                        'Save QR Code',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  _createSectionCard(
-                    title: 'Share With',
-                    child: travelPlan.sharedWith.isEmpty
-                        ? const Text('Not shared with anyone yet')
-                        : Column(
-                            children: travelPlan.sharedWith.map((userId) {
-                              return FutureBuilder(
-                                future: Provider.of<TravelPlanProvider>(context,
-                                        listen: false)
-                                    .getUserById(userId),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState ==
-                                      ConnectionState.waiting) {
-                                    return const ListTile(
-                                        title: Text('Loading...'));
-                                  }
-                                  if (!snapshot.hasData) {
-                                    return _createSharedUsersSection(
-                                        userId, userId);
-                                  }
-                                  final user = snapshot.data!;
-                                  return _createSharedUsersSection(
-                                    user['userName'],
-                                    '${user['firstName']} ${user['lastName']}',
-                                    userId: userId,
-                                  );
-                                },
-                              );
-                            }).toList(),
-                          ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 20),
+            _createSectionCard(
+              title: 'Share via Username',
+              child: Column(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color.fromRGBO(63, 202, 227, 0.29),
+                          blurRadius: 20,
+                          offset: Offset(0, 10),
+                          spreadRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: _usernameController,
+                      decoration: const InputDecoration(
+                        labelText: "Friend's Username",
+                        labelStyle: TextStyle(color: Colors.grey),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.all(15),
+                        prefixIcon: Icon(
+                          Icons.person,
+                          color: Color.fromRGBO(53, 214, 237, 1.000),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _shareWithUsername,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color.fromARGB(255, 0, 180, 230),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        elevation: 5,
+                      ),
+                      child: Text(
+                        'Share Plan',
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _createSectionCard(
+              title: 'Share With',
+              child: travelPlan.sharedWith.isEmpty
+                  ? const Text('Not shared with anyone yet')
+                  : Column(
+                      children: travelPlan.sharedWith.map((userId) {
+                        return FutureBuilder(
+                          future: Provider.of<TravelPlanProvider>(context,
+                                  listen: false)
+                              .getUserById(userId),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const ListTile(title: Text('Loading...'));
+                            }
+                            if (!snapshot.hasData) {
+                              return _createSharedUsersSection(userId, userId);
+                            }
+                            final user = snapshot.data!;
+                            return _createSharedUsersSection(
+                              user['userName'],
+                              '${user['firstName']} ${user['lastName']}',
+                              userId: userId,
+                            );
+                          },
+                        );
+                      }).toList(),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
