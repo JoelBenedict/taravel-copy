@@ -33,45 +33,67 @@ class _SharePlanPageState extends State<SharePlanPage> {
   }
 
   // Function to save QR code to gallery
-  Future<void> _saveQR(String data) async {
+  Future<void> _saveQR() async {
     try {
-      // https://pub.dev/documentation/qr_flutter/latest/qr_flutter/QrPainter-class.html
-      // Create a QR code painter
+      // data of displayed QR
+      final data = jsonEncode({
+        'planId': widget.planId,
+        'userId': FirebaseAuth.instance.currentUser?.uid ?? ''
+      });
+
       final qrPainter = QrPainter(
+        // qr code painter
         data: data,
         version: QrVersions.auto,
         color: Colors.black,
         emptyColor: Colors.white,
       );
 
-      final image = await qrPainter.toImage(200); // Generate QR code image
-      final byteData = await image.toByteData(
-          format: ImageByteFormat.png); // Convert image to byte data
-      final buffer = byteData!.buffer.asUint8List(); // Get byte data buffer
+      // generate qr code
+      final image = await qrPainter.toImage(400);
+      final byteData = await image.toByteData(format: ImageByteFormat.png);
+
+      //
+      if (byteData == null) {
+        throw Exception('Failed to generate QR code bytes');
+      }
+
+      final buffer = byteData.buffer.asUint8List();
 
       final status =
           await Permission.storage.request(); // Request storage permission
-      // Check if permission is granted
-      if (status.isGranted) {
-        final result = await ImageGallerySaverPlus.saveImage(
-            buffer); // Save image to gallery
-        if (result['isSuccess']) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('QR code saved to gallery')),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to save QR code')),
-          );
-        }
+
+      if (!status.isGranted) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Storage permission is required to save QR code')),
+        );
+        return;
+      }
+
+      // sav image to gallery
+      final result = await ImageGallerySaverPlus.saveImage(
+        buffer,
+        name: 'travel_plan_qr_${widget.planId}',
+        quality: 100,
+      );
+
+      if (!mounted) return;
+
+      if (result['isSuccess']) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('QR code saved to gallery')),
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Storage permission denied')),
+          const SnackBar(content: Text('Failed to save QR code')),
         );
       }
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving QR code: $e')),
+        SnackBar(content: Text('Error saving QR code: ${e.toString()}')),
       );
     }
   }
@@ -271,7 +293,7 @@ class _SharePlanPageState extends State<SharePlanPage> {
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton(
-                            onPressed: () => _saveQR(currentUser ?? ''),
+                            onPressed: () => _saveQR,
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
                                   const Color.fromARGB(255, 0, 180, 230),
