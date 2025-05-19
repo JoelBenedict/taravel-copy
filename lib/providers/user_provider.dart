@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,40 +16,57 @@ class UserProvider with ChangeNotifier {
   final FirebaseUserAPI firebaseService = FirebaseUserAPI();
   String? _userId;
 
+  TaravelUser? _userData;
+  TaravelUser? get userData => _userData;
+
   UserProvider() {
     fetchUserData();
   }
 
   // Getter
   Stream<QuerySnapshot> get user => _userStream;
+  StreamSubscription? _userSubscription;
 
   // Setter for userId, then refresh user data
   void setUserId(String userId) {
     _userId = userId;
+    _userStream = firebaseService.getUserData(_userId!);
     fetchUserData();
+    notifyListeners();
   }
 
-  void fetchUserData() {
+  @override
+  void dispose() {
+    _userSubscription?.cancel();
+    super.dispose();
+  }
+
+  Future<void> fetchUserData() async {
+    _userSubscription?.cancel(); // Cancel previous subscription
     if (_userId != null) {
-      _userStream = firebaseService.getUserData(_userId!);
-      notifyListeners();
+      try {
+        // get initial data
+        final snapshot = await _userStream.first;
+        if (snapshot.docs.isNotEmpty) {
+          _userData = TaravelUser.fromJson(
+              snapshot.docs.first.data() as Map<String, dynamic>);
+          notifyListeners();
+        }
+        // listen for updates
+        _userSubscription = _userStream.listen((QuerySnapshot snapshot) {
+          if (snapshot.docs.isNotEmpty) {
+            _userData = TaravelUser.fromJson(
+                snapshot.docs.first.data() as Map<String, dynamic>);
+            notifyListeners();
+          }
+        });
+      } catch (e) {
+        print("Error fetching user data: $e");
+      }
     }
   }
 
   Future<void> addUserProfile(TaravelUser item) async {
-    if (_userId != null) {
-      item = TaravelUser(
-          id: item.id,
-          firstName: item.firstName,
-          lastName: item.lastName,
-          email: item.email,
-          userName: item.userName,
-          phoneNumber: item.phoneNumber,
-          interests: item.interests,
-          travelStyles: item.travelStyles,
-          notificationGap: item.notificationGap,
-          profileImageBase64: item.profileImageBase64);
-    }
     String message = await firebaseService.addUserProfile(item.toJson());
     print(message);
     notifyListeners();
@@ -121,14 +139,65 @@ class UserProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Add friend to friend list of current user
-  Future<void> addFriend(String friendUserId) async {
+  // Send friend request
+  Future<void> sendFriendRequest(String receiverId) async {
     if (_userId != null) {
-      String message = await firebaseService.addFriend(_userId!, friendUserId);
+      String message =
+          await firebaseService.sendFriendRequest(_userId!, receiverId);
       print(message);
-      fetchUserData();
       notifyListeners();
     }
+  }
+
+// Cancel friend request
+  Future<void> cancelFriendRequest(String receiverId) async {
+    if (_userId != null) {
+      String message =
+          await firebaseService.cancelFriendRequest(_userId!, receiverId);
+      print(message);
+      notifyListeners();
+    }
+  }
+
+// Accept friend request
+  Future<void> acceptFriendRequest(String requesterId) async {
+    if (_userId != null) {
+      try {
+        String message =
+            await firebaseService.acceptFriendRequest(_userId!, requesterId);
+        print(message);
+        notifyListeners();
+      } catch (e) {
+        print("Error accepting friend request: $e");
+      }
+    }
+  }
+
+// Decline friend request
+  Future<void> declineFriendRequest(String requesterId) async {
+    if (_userId != null) {
+      String message =
+          await firebaseService.declineFriendRequest(_userId!, requesterId);
+      print(message);
+      notifyListeners();
+    }
+  }
+
+// Get friend requests
+  Future<List<Map<String, dynamic>>> getFriendRequests(
+      {bool sent = false}) async {
+    if (_userId != null) {
+      return await firebaseService.getFriendRequests(_userId!, sent: sent);
+    }
+    return [];
+  }
+
+  // Find similar users based on interests and travel styles
+  Future<List<Map<String, dynamic>>> findSimilarUsers() async {
+    if (_userId != null) {
+      return await firebaseService.findSimilarUsers(_userId!);
+    }
+    return [];
   }
 
   // Remove friend from friend list of current user
@@ -140,14 +209,6 @@ class UserProvider with ChangeNotifier {
       fetchUserData();
       notifyListeners();
     }
-  }
-
-  // Find similar users based on interests and travel styles
-  Future<List<Map<String, dynamic>>> findSimilarUsers() async {
-    if (_userId != null) {
-      return await firebaseService.findSimilarUsers(_userId!);
-    }
-    return [];
   }
 
   // Get current user's friends
