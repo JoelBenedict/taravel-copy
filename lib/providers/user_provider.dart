@@ -66,6 +66,13 @@ class UserProvider with ChangeNotifier {
     }
   }
 
+  Future<Map<String, dynamic>?> getUserById(String userId) async {
+    if (_userId != null) {
+      return await firebaseService.getUserById(userId);
+    }
+    return null;
+  }
+
   Future<void> addUserProfile(TaravelUser item) async {
     String message = await firebaseService.addUserProfile(item.toJson());
     print(message);

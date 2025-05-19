@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:travel_planning_app/screens/friend_requests_page.dart';
 import '../providers/user_provider.dart';
 import 'user_profile_page.dart';
 
@@ -67,7 +68,45 @@ class _FindSimilarPeoplePageState extends State<FindSimilarPeoplePage>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48),
+                    // red notification at friend requests navigation button if there are pending received requests
+                    Consumer<UserProvider>(
+                      builder: (context, userProvider, _) {
+                        final hasRequests = userProvider
+                                .userData?.receivedFriendRequests.isNotEmpty ??
+                            false;
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.person_search,
+                                  color: Colors.white),
+                              onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => FriendRequestsPage()),
+                              ),
+                            ),
+                            if (hasRequests)
+                              Positioned(
+                                top: 10,
+                                right: 10,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
+                                    color: Colors.red,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: Color.fromRGBO(53, 214, 237, 1.0),
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ],
                 ),
                 TabBar(
@@ -215,7 +254,14 @@ class _FindSimilarPeoplePageState extends State<FindSimilarPeoplePage>
               final users = allUsers.where((user) {
                 final isFriend =
                     userProvider.userData!.friends.contains(user['id']);
-                return !isFriend;
+                final hasSentRequest = userProvider.userData!.sentFriendRequests
+                    .contains(user['id']);
+                final hasReceivedRequest = userProvider
+                    .userData!.receivedFriendRequests
+                    .contains(user['id']);
+
+                // only show if not friend and not pending request
+                return !isFriend && !hasSentRequest && !hasReceivedRequest;
               }).toList();
 
               if (users.isEmpty) {

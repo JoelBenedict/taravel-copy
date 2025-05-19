@@ -361,9 +361,12 @@ class FirebaseUserAPI {
       final data = doc.data() as Map<String, dynamic>;
       return {
         'id': doc.id,
-        'userName': data['userName'] ?? 'Unknown',
         'firstName': data['firstName'] ?? '',
         'lastName': data['lastName'] ?? '',
+        'userName': data['userName'] ?? '',
+        'bio': data['bio'] ?? '',
+        'interests': List<String>.from(data['interests'] ?? []),
+        'travelStyles': List<String>.from(data['travelStyles'] ?? []),
       };
     } catch (e) {
       print("Error getting user by ID: $e");

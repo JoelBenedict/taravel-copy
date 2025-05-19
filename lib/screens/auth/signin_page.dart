@@ -4,9 +4,15 @@ import '../../providers/auth_provider.dart';
 import 'package:animate_do/animate_do.dart';
 import 'signup_page.dart';
 
-class SignInPage extends StatelessWidget {
+class SignInPage extends StatefulWidget {
+  @override
+  _SignInPageState createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
   final _idController = TextEditingController();
   final _passwordController = TextEditingController();
+  bool _obscurePassword = true;
 
   @override
   Widget build(BuildContext context) {
@@ -108,32 +114,50 @@ class SignInPage extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: Colors.grey.shade200,
-                                    ),
-                                  ),
-                                ),
-                                // password text feild
-                                child: TextField(
-                                  controller: _passwordController,
-                                  decoration: const InputDecoration(
-                                    hintText: "Password",
-                                    hintStyle: TextStyle(color: Colors.grey),
-                                    border: InputBorder.none,
-                                    prefixIcon: Icon(
-                                      Icons.lock,
-                                      color: Color.fromRGBO(
-                                        53,
-                                        214,
-                                        237,
-                                        1.000,
+                                    border: Border(
+                                        bottom: BorderSide(
+                                            color: Colors.grey.shade200))),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                        child: TextField(
+                                      controller: _passwordController,
+                                      obscureText: _obscurePassword,
+                                      decoration: const InputDecoration(
+                                          hintText: "Password",
+                                          hintStyle:
+                                              TextStyle(color: Colors.grey),
+                                          border: InputBorder.none,
+                                          prefixIcon: Icon(
+                                            Icons.lock,
+                                            color: Color.fromRGBO(
+                                                53, 214, 237, 1.0),
+                                          )),
+                                    )),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(
+                                          () {
+                                            _obscurePassword =
+                                                !_obscurePassword;
+                                          },
+                                        );
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8.0),
+                                        child: Icon(
+                                          _obscurePassword
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                          color: const Color.fromRGBO(
+                                              53, 214, 237, 1.0),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                                  obscureText: true,
+                                    )
+                                  ],
                                 ),
-                              ),
+                              )
                             ],
                           ),
                         ),
