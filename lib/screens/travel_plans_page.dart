@@ -744,13 +744,22 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                                     ],
                                   ),
                                   onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => ItineraryPage(
-                                            travelPlanId: plan.id),
-                                      ),
-                                    );
+                                    if (travelPlanProvider.isOwner(plan)) {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ItineraryPage(
+                                              travelPlanId: plan.id),
+                                        ),
+                                      );
+                                    } else {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                            content: Text(
+                                                'Only the owner can view this itinerary')),
+                                      );
+                                    }
                                   },
                                 ),
                               );

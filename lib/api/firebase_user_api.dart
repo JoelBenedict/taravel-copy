@@ -144,6 +144,11 @@ class FirebaseUserAPI {
       await db.collection('users').doc(currentUserId).update({
         'friends': FieldValue.arrayRemove([friendUserId])
       });
+
+      await db.collection('users').doc(friendUserId).update({
+        'friends': FieldValue.arrayRemove([currentUserId])
+      });
+
       return "Successfully removed friend!";
     } on FirebaseException catch (e) {
       return "Error on ${e.code}: ${e.message}";
@@ -155,51 +160,54 @@ class FirebaseUserAPI {
     try {
       // Get current user's interests and travel styles
       final currentUserDoc = await db.collection('users').doc(userId).get();
+      if (!currentUserDoc.exists) return [];
+
       final currentUserData = currentUserDoc.data() as Map<String, dynamic>;
       final List<dynamic> currentInterests = currentUserData['interests'] ?? [];
       final List<dynamic> currentStyles = currentUserData['travelStyles'] ?? [];
 
-      final Set<String> seenUserIds = {}; // to avoid duplicates
+      if (currentInterests.isEmpty && currentStyles.isEmpty) return [];
 
-      List<QueryDocumentSnapshot> docs = []; // to store query results
+      // list of users
+      final query = db
+          .collection('users')
+          .where(FieldPath.documentId, isNotEqualTo: userId);
 
-      // Query for interests
+      final List<QueryDocumentSnapshot> docs = []; // store query results
+
+      // add users to docs with similar interesets
       if (currentInterests.isNotEmpty) {
-        final interestQuery = await db
-            .collection('users')
+        final interestQuery = await query
             .where('interests', arrayContainsAny: currentInterests)
-            .where(FieldPath.documentId, isNotEqualTo: userId)
             .get();
         docs.addAll(interestQuery.docs);
       }
 
-      // Query for travel styles
+      // add users to docs with similar travelstyles
       if (currentStyles.isNotEmpty) {
-        final styleQuery = await db
-            .collection('users')
+        final styleQuery = await query
             .where('travelStyles', arrayContainsAny: currentStyles)
-            .where(FieldPath.documentId, isNotEqualTo: userId)
             .get();
-        docs.addAll(styleQuery.docs);
-      }
-
-      // Combine results and remove duplicates
-      final List<Map<String, dynamic>> users = [];
-      for (var doc in docs) {
-        if (seenUserIds.add(doc.id)) {
-          final data = doc.data() as Map<String, dynamic>;
-          users.add({
-            'id': doc.id,
-            'firstName': data['firstName'],
-            'lastName': data['lastName'],
-            'userName': data['userName'],
-            'interests': List<String>.from(data['interests'] ?? []),
-            'travelStyles': List<String>.from(data['travelStyles'] ?? []),
-          });
+        // only add if not already in docs
+        for (var doc in styleQuery.docs) {
+          if (!docs.any((d) => d.id == doc.id)) {
+            docs.add(doc);
+          }
         }
       }
 
-      return users; // Return the list of similar users
+      // return list of similar users
+      return docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {
+          'id': doc.id,
+          'firstName': data['firstName'] ?? '',
+          'lastName': data['lastName'] ?? '',
+          'userName': data['userName'] ?? '',
+          'interests': List<String>.from(data['interests'] ?? []),
+          'travelStyles': List<String>.from(data['travelStyles'] ?? []),
+        };
+      }).toList();
     } catch (e) {
       print("Error finding similar users: $e");
       return [];
@@ -353,13 +361,137 @@ class FirebaseUserAPI {
       final data = doc.data() as Map<String, dynamic>;
       return {
         'id': doc.id,
-        'userName': data['userName'] ?? 'Unknown',
         'firstName': data['firstName'] ?? '',
         'lastName': data['lastName'] ?? '',
+        'userName': data['userName'] ?? '',
+        'bio': data['bio'] ?? '',
+        'interests': List<String>.from(data['interests'] ?? []),
+        'travelStyles': List<String>.from(data['travelStyles'] ?? []),
       };
     } catch (e) {
       print("Error getting user by ID: $e");
       return null;
+    }
+  }
+
+  // send friend request
+  Future<String> sendFriendRequest(String senderId, String receiverId) async {
+    try {
+      // add to sender sent requests
+      await db.collection('users').doc(senderId).update({
+        'sentFriendRequests': FieldValue.arrayUnion([receiverId])
+      });
+
+      // add to receiver received requests
+      await db.collection('users').doc(receiverId).update({
+        'receivedFriendRequests': FieldValue.arrayUnion([senderId])
+      });
+
+      return "Friend request sent!";
+    } on FirebaseException catch (e) {
+      return "Error sending friend request: ${e.message}";
+    }
+  }
+
+// cancel friend request
+  Future<String> cancelFriendRequest(String senderId, String receiverId) async {
+    try {
+      // remove from sender sent requests
+      await db.collection('users').doc(senderId).update({
+        'sentFriendRequests': FieldValue.arrayRemove([receiverId])
+      });
+
+      // remove from receiver received requests
+      await db.collection('users').doc(receiverId).update({
+        'receivedFriendRequests': FieldValue.arrayRemove([senderId])
+      });
+
+      return "Friend request canceled!";
+    } on FirebaseException catch (e) {
+      return "Error canceling friend request: ${e.message}";
+    }
+  }
+
+// accept friend request
+  Future<String> acceptFriendRequest(
+      String currentUserId, String requesterId) async {
+    try {
+      // remove from current user received requests
+      await db.collection('users').doc(currentUserId).update({
+        'receivedFriendRequests': FieldValue.arrayRemove([requesterId])
+      });
+
+      // remove from requesters sent requests
+      await db.collection('users').doc(requesterId).update({
+        'sentFriendRequests': FieldValue.arrayRemove([currentUserId])
+      });
+
+      // add to both users friends lists
+      await db.collection('users').doc(currentUserId).update({
+        'friends': FieldValue.arrayUnion([requesterId])
+      });
+
+      await db.collection('users').doc(requesterId).update({
+        'friends': FieldValue.arrayUnion([currentUserId])
+      });
+
+      return "Friend request accepted!";
+    } on FirebaseException catch (e) {
+      return "Error accepting friend request: ${e.message}";
+    }
+  }
+
+// decline friend request
+  Future<String> declineFriendRequest(
+      String currentUserId, String requesterId) async {
+    try {
+      // remove from current user received requests
+      await db.collection('users').doc(currentUserId).update({
+        'receivedFriendRequests': FieldValue.arrayRemove([requesterId])
+      });
+
+      // remove from requester sent requests
+      await db.collection('users').doc(requesterId).update({
+        'sentFriendRequests': FieldValue.arrayRemove([currentUserId])
+      });
+
+      return "Friend request declined!";
+    } on FirebaseException catch (e) {
+      return "Error declining friend request: ${e.message}";
+    }
+  }
+
+// get friend requests
+  Future<List<Map<String, dynamic>>> getFriendRequests(String userId,
+      {bool sent = false}) async {
+    try {
+      final userDoc = await db.collection('users').doc(userId).get();
+      if (!userDoc.exists) return [];
+
+      final userData = userDoc.data() as Map<String, dynamic>;
+      final List<dynamic> requestIds = sent
+          ? userData['sentFriendRequests'] ?? []
+          : userData['receivedFriendRequests'] ?? [];
+
+      if (requestIds.isEmpty) return [];
+
+      final querySnapshot = await db
+          .collection('users')
+          .where(FieldPath.documentId, whereIn: requestIds)
+          .get();
+
+      return querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        return {
+          'id': doc.id,
+          'firstName': data['firstName'],
+          'lastName': data['lastName'],
+          'userName': data['userName'],
+        };
+      }).toList();
+    } catch (e) {
+      print("Error getting friend requests: $e");
+      return [];
     }
   }
 }

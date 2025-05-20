@@ -5,11 +5,13 @@ class TaravelUser {
   String? email;
   String? userName;
   String? phoneNumber;
-  List<Map<String, dynamic>> interests = [];
-  List<Map<String, dynamic>> travelStyles = [];
+  List<String> interests = [];
+  List<String> travelStyles = [];
   List<String> friends = [];
+  List<String> sentFriendRequests = [];
+  List<String> receivedFriendRequests = [];
   int notificationGap;
-   String? profileImageBase64;
+  String? profileImageBase64;
   bool isPublic;
 
   TaravelUser({
@@ -22,6 +24,8 @@ class TaravelUser {
     this.interests = const [],
     this.travelStyles = const [],
     this.friends = const [],
+    this.sentFriendRequests = const [],
+    this.receivedFriendRequests = const [],
     this.notificationGap = 3,
     this.profileImageBase64,
     this.isPublic = true,
@@ -35,10 +39,13 @@ class TaravelUser {
       email: json['email'],
       userName: json['userName'],
       phoneNumber: json['phoneNumber'],
-      interests: json['interests'],
-      travelStyles: json['travelStyles'],
-      friends: json['friends'],
-      notificationGap: json['notificationGap'],
+      interests: List<String>.from(json['interests'] ?? []),
+      travelStyles: List<String>.from(json['travelStyles'] ?? []),
+      sentFriendRequests: List<String>.from(json['sentFriendRequests'] ?? []),
+      receivedFriendRequests:
+          List<String>.from(json['receivedFriendRequests'] ?? []),
+      friends: List<String>.from(json['friends'] ?? []),
+      notificationGap: json['notificationGap'] ?? 3,
       profileImageBase64: json['profileImageBase64'],
       isPublic: json['isPublic'] ?? true,
     );
@@ -54,6 +61,8 @@ class TaravelUser {
       'interests': interests,
       'travelStyles': travelStyles,
       'friends': friends,
+      'sentFriendRequests': sentFriendRequests,
+      'receivedFriendRequests': receivedFriendRequests,
       'notificationGap': notificationGap,
       'profileImageBase64': profileImageBase64,
       'isPublic': isPublic,

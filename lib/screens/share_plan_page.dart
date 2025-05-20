@@ -8,6 +8,7 @@ import 'package:image_gallery_saver_plus/image_gallery_saver_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
+import 'package:travel_planning_app/providers/user_provider.dart';
 
 class SharePlanPage extends StatefulWidget {
   final String planId;
@@ -108,6 +109,7 @@ class _SharePlanPageState extends State<SharePlanPage> {
     try {
       final travelPlanProvider =
           Provider.of<TravelPlanProvider>(context, listen: false);
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
 
       // Find user by username using provider
       final user = await travelPlanProvider
@@ -117,6 +119,19 @@ class _SharePlanPageState extends State<SharePlanPage> {
       if (user == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('User not found')),
+        );
+        return;
+      }
+
+      // Check if the user is a friend
+      final currentUserFriends = await userProvider.getCurrentUserFriends();
+      final isFriend =
+          currentUserFriends.any((friend) => friend['id'] == user['id']);
+
+      if (!isFriend) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('You can only share plans with friends')),
         );
         return;
       }
@@ -218,7 +233,7 @@ class _SharePlanPageState extends State<SharePlanPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: () => _saveQR,
+                      onPressed: _saveQR,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color.fromARGB(255, 0, 180, 230),
                         shape: RoundedRectangleBorder(

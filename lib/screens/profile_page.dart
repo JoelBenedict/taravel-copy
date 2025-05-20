@@ -98,13 +98,17 @@ class _ProfilePageState extends State<ProfilePage> {
       // In a short explanation: First finish whatever flutter is doing first, then set the user ID and start loading data"
 
       // https://stackoverflow.com/questions/63070121/what-is-the-difference-in-calling-future-and-future-microtask-in-flutter
-      Future.microtask(() {
+      Future.microtask(() async {
         // setUserId: https://firebase.flutter.dev/docs/analytics/userid/
         // in the Provider!
         // https://stackoverflow.com/questions/73408146/how-to-set-user-id-and-propeties-in-firebase-analytics-flutter
         context.read<UserProvider>().setUserId(currentUser.uid);
         print("User ID: ${currentUser.uid}");
-        _loadProfileImage();
+        await _loadProfileImage();
+
+        if (mounted) {
+          setState(() {});
+        }
       });
     }
   }
