@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:travel_planning_app/models/travel_plan_model.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:travel_planning_app/common/location_autocomplete.dart';
 
 class ItineraryPage extends StatefulWidget {
   final String travelPlanId;
@@ -374,18 +375,10 @@ class _ItineraryPageState extends State<ItineraryPage> {
                           ),
                         ],
                       ),
-                      child: TextField(
+                      child: LocationAutocomplete(
                         controller: _activityLocationController,
-                        decoration: InputDecoration(
-                          labelText: "Location",
-                          labelStyle: TextStyle(color: Colors.grey),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.all(15),
-                          prefixIcon: Icon(
-                            Icons.location_on,
-                            color: Color.fromRGBO(53, 214, 237, 1.000),
-                          ),
-                        ),
+                        label: "Location",
+                        prefixIcon: Icons.location_on,
                       ),
                     ),
                     SizedBox(height: 12),

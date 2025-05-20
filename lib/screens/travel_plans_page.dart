@@ -10,6 +10,7 @@ import 'package:travel_planning_app/models/travel_plan_model.dart';
 import 'package:travel_planning_app/providers/travel_plan_provider.dart';
 import 'package:travel_planning_app/screens/share_plan_page.dart';
 import 'package:travel_planning_app/screens/itinerary_page.dart';
+import 'package:travel_planning_app/common/location_autocomplete.dart';
 
 class TravelPlansPage extends StatefulWidget {
   const TravelPlansPage({super.key});
@@ -30,8 +31,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
   DateTimeRange? _selectedDateRange;
   bool _showAdditionalFields = false;
   String? _editingPlanId;
-  QRViewController? _qrController; // QR code scanner controller
-  bool _isScanning = false; // Flag to toggle QR code scanner
+  QRViewController? _qrController; 
+  bool _isScanning = false; 
 
   @override
   void initState() {
@@ -365,32 +366,10 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                   ),
                   SizedBox(height: 12),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color.fromRGBO(63, 202, 227, 0.29),
-                          blurRadius: 20,
-                          offset: Offset(0, 10),
-                          spreadRadius: 5,
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      controller: _locationController,
-                      decoration: InputDecoration(
-                        labelText: "Location",
-                        labelStyle: TextStyle(color: Colors.grey),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.all(15),
-                        prefixIcon: Icon(
-                          Icons.location_on,
-                          color: Color.fromRGBO(53, 214, 237, 1.000),
-                        ),
-                      ),
-                    ),
+                  LocationAutocomplete(
+                    controller: _locationController,
+                    label: "Location",
+                    prefixIcon: Icons.location_on,
                   ),
                   SizedBox(height: 12),
                   GestureDetector(
