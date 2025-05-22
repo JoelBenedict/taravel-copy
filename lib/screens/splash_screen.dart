@@ -4,6 +4,8 @@ import 'package:animate_do/animate_do.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:travel_planning_app/screens/auth/signin_page.dart';
 
+// reference: https://github.com/AmirBayat0/Flutter_examples/blob/main/examples/animated_splash_screen.dart
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
 

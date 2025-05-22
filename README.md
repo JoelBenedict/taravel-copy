@@ -27,7 +27,13 @@
 - Along with such, there is also a button on the upper left side of the page for you to go through the other pages, namely, Profile and Find Similar People Page. Just choose whatever you want to view!
 
 **Similar People Page**
-- In the Similar People Page, [palagay na lang @joel tyy]
+- In the Similar People Page:
+    1. You are able to view other public users with similar interests and travel styles as you as well their user details as well as your friends in separate tabs.
+    2. In the user display, there is a button which allows you to send a friend request to that user, which can also be cancelled.
+    3. Similarly, you are also able to view friend requests that you have received from other users which you may accept or deny.
+    4. Once a friend requested is accepted, both you and the user will have each other in their friends list, friends may be unfriended at any time in the same page.
+    5. For better access, there is a separate page accessable from the top right button of the page, which takes the user to a page that displays the user's friend requests received & friend requests sent.
+    6. Lastly, there will also be a visual notification in the top-right button which indicates that you have received a friend request.
 
 **Profile Page**
 - While in the Profile Page, you can see your personal details. To be more specific, let me walk you through each part:
@@ -79,3 +85,6 @@
 - https://stackoverflow.com/questions/59694940/fieldvalue-arrayremove-to-remove-an-object-from-array-of-objects-based-on-prop
 - https://api.flutter.dev/flutter/dart-convert/base64Encode.html
 - https://api.flutter.dev/flutter/dart-convert/Base64Decoder-class.html
+- https://github.com/AmirBayat0/Flutter_examples/blob/main/examples/animated_splash_screen.dart
+- https://pub.dev/packages/flutter_launcher_icons
+- https://pub.dev/packages/flutter_native_splash
