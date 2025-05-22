@@ -340,8 +340,31 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     ),
                     child: InkWell(
                       onTap: () async {
-                        await _selectDateRange(context);
-                        setModalState(() {}); // Refresh modal state
+                        final DateTimeRange? picked = await showDateRangePicker(
+                          context: context,
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime(2100),
+                          initialDateRange: _selectedDateRange,
+                          builder: (context, child) {
+                            return Theme(
+                              data: ThemeData.light().copyWith(
+                                colorScheme: ColorScheme.light(
+                                  primary: Color.fromRGBO(53, 214, 237, 1.000),
+                                  onPrimary: Colors.white,
+                                  surface: Colors.white,
+                                  onSurface: Colors.black,
+                                ),
+                              ),
+                              child: child!,
+                            );
+                          },
+                        );
+                        if (picked != null) {
+                          setState(() {
+                            _selectedDateRange = picked;
+                          });
+                          setModalState(() {}); // Refresh modal state
+                        }
                       },
                       child: Padding(
                         padding: EdgeInsets.all(15),
@@ -516,8 +539,15 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
         },
       ),
     ).then((_) {
-      if (_editingPlanId != null && mounted) {
+      if (mounted) {
         setState(() {
+          _tripNameController.clear();
+          _locationController.clear();
+          _flightDetailsController.clear();
+          _accommodationController.clear();
+          _notesController.clear();
+          _selectedDateRange = null;
+          _showAdditionalFields = false;
           _editingPlanId = null;
         });
       }
