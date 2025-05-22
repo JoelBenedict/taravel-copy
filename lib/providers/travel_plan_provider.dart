@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:travel_planning_app/api/firebase_user_api.dart';
 import 'package:travel_planning_app/models/travel_plan_model.dart';
+import 'package:travel_planning_app/services/notification_service.dart';
 import 'package:uuid/uuid.dart';
 
 class TravelPlanProvider with ChangeNotifier {
@@ -16,6 +17,22 @@ class TravelPlanProvider with ChangeNotifier {
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+
+  // Get user's notification gap from Firestore
+  Future<int> _getUserNotificationGap() async {
+    try {
+      final currentUserId = _auth.currentUser!.uid;
+      final userDoc = await _firestore.collection('users').doc(currentUserId).get();
+      
+      if (userDoc.exists) {
+        final userData = userDoc.data() as Map<String, dynamic>;
+        return userData['notificationGap'] ?? 3; // Default to 3 days
+      }
+    } catch (e) {
+      print('Error getting notification gap: $e');
+    }
+    return 3; // Default fallback
+  }
 
   Future<void> fetchTravelPlans() async {
     _isLoading = true;
@@ -42,11 +59,33 @@ class TravelPlanProvider with ChangeNotifier {
           .toList();
 
       _travelPlans = [...ownedPlans, ...sharedPlans];
+      
+      // Schedule notifications for all travel plans
+      await _scheduleNotificationsForAllPlans();
+      
     } catch (e) {
       print('Error fetching travel plans: $e');
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  // Schedule notifications for all travel plans
+  Future<void> _scheduleNotificationsForAllPlans() async {
+    try {
+      final notificationGap = await _getUserNotificationGap();
+      
+      // Only schedule notifications for owned plans
+      final ownedPlans = _travelPlans.where((plan) => 
+          plan.userId == _auth.currentUser!.uid).toList();
+      
+      await NotificationService.scheduleAllTravelPlanNotifications(
+        travelPlans: ownedPlans,
+        notificationGapDays: notificationGap,
+      );
+    } catch (e) {
+      print('Error scheduling notifications: $e');
     }
   }
 
@@ -83,6 +122,14 @@ class TravelPlanProvider with ChangeNotifier {
           .set(travelPlan.toMap());
 
       _travelPlans.add(travelPlan);
+      
+      // Schedule notification for the new travel plan
+      final notificationGap = await _getUserNotificationGap();
+      await NotificationService.scheduleTravelPlanNotification(
+        travelPlan: travelPlan,
+        notificationGapDays: notificationGap,
+      );
+      
       notifyListeners();
     } catch (e) {
       print('Error adding travel plan: $e');
@@ -100,6 +147,17 @@ class TravelPlanProvider with ChangeNotifier {
       final index = _travelPlans.indexWhere((p) => p.id == plan.id);
       if (index != -1) {
         _travelPlans[index] = plan;
+        
+        // Reschedule notification for the updated plan
+        if (plan.userId == _auth.currentUser!.uid) {
+          final notificationGap = await _getUserNotificationGap();
+          await NotificationService.cancelTravelPlanNotification(plan.id);
+          await NotificationService.scheduleTravelPlanNotification(
+            travelPlan: plan,
+            notificationGapDays: notificationGap,
+          );
+        }
+        
         notifyListeners();
       }
     } catch (e) {
@@ -112,11 +170,30 @@ class TravelPlanProvider with ChangeNotifier {
     try {
       await _firestore.collection(_collectionPath).doc(planId).delete();
 
+      // Cancel notification for the deleted plan
+      await NotificationService.cancelTravelPlanNotification(planId);
+
       _travelPlans.removeWhere((plan) => plan.id == planId);
       notifyListeners();
     } catch (e) {
       print('Error deleting travel plan: $e');
       rethrow;
+    }
+  }
+
+  // Method to reschedule all notifications when notification gap changes
+  Future<void> rescheduleNotifications() async {
+    try {
+      final notificationGap = await _getUserNotificationGap();
+      final ownedPlans = _travelPlans.where((plan) => 
+          plan.userId == _auth.currentUser!.uid).toList();
+      
+      await NotificationService.rescheduleAllNotifications(
+        travelPlans: ownedPlans,
+        notificationGapDays: notificationGap,
+      );
+    } catch (e) {
+      print('Error rescheduling notifications: $e');
     }
   }
 

@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_planning_app/providers/user_provider.dart';
+import 'package:travel_planning_app/services/notification_service.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
-import 'providers/travel_plan_provider.dart';
+import 'package:travel_planning_app/providers/travel_plan_provider.dart' as tp_provider;
 import 'screens/auth/signin_page.dart';
 import 'screens/auth/signup_page.dart';
 import 'screens/profile_page.dart';
-import 'screens/travel_plans_page.dart';
+import 'package:travel_planning_app/screens/travel_plans_page.dart';
 import 'screens/find_similar_people_page.dart';
 import 'screens/itinerary_page.dart';
 import 'screens/splash_screen.dart';
@@ -18,11 +19,18 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   ); // Initialize Firebase
+
+  // Initialize Notification Service
+  await NotificationService.initialize();
+  
+  // Request notification permissions
+  await NotificationService.requestPermissions();
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => TravelPlanProvider()),
+        ChangeNotifierProvider(create: (_) => tp_provider.TravelPlanProvider()),
         ChangeNotifierProvider(create: (_) => UserProvider())
       ],
       child: MyApp(),

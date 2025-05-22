@@ -7,7 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:travel_planning_app/providers/travel_plan_provider.dart';
 import 'package:travel_planning_app/providers/user_provider.dart';
+import 'package:travel_planning_app/services/notification_service.dart';
 import '../common/drawer.dart';
 import 'package:flutter/services.dart';
 
@@ -53,6 +55,8 @@ class _ProfilePageState extends State<ProfilePage> {
     '+62', // Indonesia
     '+64' // New Zealand
   ];
+
+  int _pendingNotificationsCount = 0;
 
   final List<String> _predefinedInterests = [
     'Hiking',
@@ -105,6 +109,9 @@ class _ProfilePageState extends State<ProfilePage> {
         context.read<UserProvider>().setUserId(currentUser.uid);
         print("User ID: ${currentUser.uid}");
         await _loadProfileImage();
+
+        // Load initial pending notifications count
+        await _checkPendingNotifications();
 
         if (mounted) {
           setState(() {});
@@ -289,50 +296,84 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  // Method to save edited user data
+  // Method to save edited user data (Updated version)
   void _saveUserData(Map<String, dynamic> userData) async {
     try {
       final userProvider = context.read<UserProvider>();
+      final travelPlanProvider = context.read<TravelPlanProvider>();
 
       // Combine country code with phone number
       String fullPhoneNumber = '+63' + _phoneController.text;
+
+      // Get the new notification gap
+      int newNotificationGap = int.tryParse(_notificationGapController.text) ?? 3;
+      
+      // Check if notification gap has changed
+      bool notificationGapChanged = (userData['notificationGap'] ?? 3) != newNotificationGap;
 
       // Creating a Map of attributes na updateable
       Map<String, dynamic> updatedFields = {
         'firstName': _firstNameController.text,
         'lastName': _lastNameController.text,
         'phoneNumber': fullPhoneNumber,
-        'notificationGap': int.tryParse(_notificationGapController.text) ?? 3,
+        'notificationGap': newNotificationGap,
         'isPublic': userData['isPublic'] ?? true,
       };
 
       // Updating all fields
       await userProvider.updateMultipleFields(updatedFields);
 
+      // If notification gap changed, reschedule all notifications
+      if (notificationGapChanged) {
+        await travelPlanProvider.rescheduleNotifications();
+        
+        // Show a snackbar for the user to know that editing is done, AND NOTIF RESCHED
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.notifications, color: Colors.white),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Text('Profile updated and notifications rescheduled!'),
+                ),
+              ],
+            ),
+
+            // Adding Design for the snackBar
+            backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      } else {
+        // Show regular success message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white),
+                SizedBox(width: 12),
+                Text('Profile updated successfully!'),
+              ],
+            ),
+            backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+
       setState(() {
         _isEditing = false;
       });
 
-      // Show a snackbar for the user to know that editing is done
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Row(
-            children: [
-              Icon(Icons.check_circle, color: Colors.white),
-              SizedBox(width: 12),
-              Text('Profile updated successfully!'),
-            ],
-          ),
-
-          // Adding Design for the snackBar
-          backgroundColor: const Color.fromARGB(255, 37, 137, 152),
-          duration: const Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-        ),
-      );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to update profile: $e')),
@@ -1234,25 +1275,61 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               ),
                               const SizedBox(width: 16),
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue[50],
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_active,
-                                  color: Color.fromARGB(255, 37, 137, 152),
-                                  size: 28,
+                              GestureDetector(
+                                onTap: _checkPendingNotifications,
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue[50],
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: const Color.fromARGB(255, 37, 137, 152),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      const Icon(
+                                        Icons.notifications_active,
+                                        color: Color.fromARGB(255, 37, 137, 152),
+                                        size: 28,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        '$_pendingNotificationsCount',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromARGB(255, 37, 137, 152),
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      const Text(
+                                        'pending',
+                                        style: TextStyle(
+                                          color: Color.fromARGB(255, 37, 137, 152),
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
                           ),
 
-                          Divider(
-                              height: 40,
-                              thickness: 1,
-                              color: Colors.grey[200]),
+                          const SizedBox(height: 12),
+
+                          // Add this helper text
+                          Text(
+                            'Tap the notification icon to check pending notifications',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
 
                           // PRIVACY SETTINGS
                           const Row(
@@ -1596,5 +1673,45 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
       ],
     );
+  }
+
+  Future<void> _checkPendingNotifications() async {
+    try {
+      final pending = await NotificationService.getPendingNotifications();
+      setState(() {
+        _pendingNotificationsCount = pending.length;
+      });
+      
+      // Print to console for debugging
+      await NotificationService.printPendingNotifications();
+      
+      // Show a snackbar with the result
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.notifications, color: Colors.white),
+                const SizedBox(width: 12),
+                Text('Found $_pendingNotificationsCount pending notification${_pendingNotificationsCount == 1 ? '' : 's'}'),
+              ],
+            ),
+            backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      print('Error checking notifications: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error checking notifications: $e')),
+        );
+      }
+    }
   }
 }
