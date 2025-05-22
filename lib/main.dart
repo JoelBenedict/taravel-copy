@@ -11,6 +11,7 @@ import 'screens/profile_page.dart';
 import 'screens/travel_plans_page.dart';
 import 'screens/find_similar_people_page.dart';
 import 'screens/itinerary_page.dart';
+import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,18 +38,17 @@ class MyApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Travel Planning App',
         theme: ThemeData(primarySwatch: Colors.blue),
-        initialRoute: '/', 
+        initialRoute: '/splash',
         routes: {
-          '/': (context) => SignInPage(), 
-          '/signup': (context) => SignUpPage(), 
-          '/profile': (context) => ProfilePage(), 
-          '/travelPlans': (context) => TravelPlansPage(), 
-          '/findSimilarPeople':
-              (context) => FindSimilarPeoplePage(), 
-
+          '/splash': (context) => SplashScreen(),
+          '/': (context) => SignInPage(),
+          '/signup': (context) => SignUpPage(),
+          '/profile': (context) => ProfilePage(),
+          '/travelPlans': (context) => TravelPlansPage(),
+          '/findSimilarPeople': (context) => FindSimilarPeoplePage(),
         },
         debugShowCheckedModeBanner:
-          false, // //https://www.geeksforgeeks.org/flutter-remove-the-debug-banner/
+            false, // //https://www.geeksforgeeks.org/flutter-remove-the-debug-banner/
       ),
     );
   }

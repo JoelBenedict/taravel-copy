@@ -26,18 +26,14 @@ class _SignUpPageState extends State<SignUpPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () {
-              Navigator.of(context).pushNamed('/');
-            },
-            tooltip: 'Back', // To show kung para san yung button
-          ),
-          title: const Text(
-            'Sign In',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
-          ),
-          backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000)),
+        leading: BackButton(
+          color: Colors.white,
+          onPressed: () {
+            Navigator.of(context).pushNamed('/');
+          },
+        ),
+        backgroundColor: const Color.fromRGBO(53, 214, 237, 1.000),
+      ),
       body: Container(
         width: double.infinity,
         decoration: const BoxDecoration(
