@@ -16,7 +16,13 @@
 - Upon logging into your account, you will be redirected to the Travel Plans page where you can lay down the plans the you long to have EVER SINCE WHENEVER!
 
 **Travel Plans Page**
-- In this Travel Plans page, [palagay na lang @raven tyy]
+- In this Travel Plans page:
+    1. You can create travel plans using the add button, it is saved as well
+    2. It has a suggestion and autocomplete feature when typing out in the Location
+    3. You can also enter any date and info within it
+    4. After saving the travel plan you can click on the newly created plan and see that you can also make iterenaries within that plan
+    5. In the iterenaries page, you can also input more info about how the plan will go, the location feature there also has autocomplete and such
+    6. Lastly, you can share this travel plan with your friends to include them with the help of QR codes
 
 - Along with such, there is also a button on the upper left side of the page for you to go through the other pages, namely, Profile and Find Similar People Page. Just choose whatever you want to view!
 
