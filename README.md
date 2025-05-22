@@ -12,5 +12,64 @@
 ## Installation Guide
 
 ## How to use the app
+- In order to use the app, you first need to be signed into an account. So if you're not yet registered, you can go ahead and click the Sign Up button. Otherwise, you can go ahead and sign into your respective accounts.
+- Upon logging into your account, you will be redirected to the Travel Plans page where you can lay down the plans the you long to have EVER SINCE WHENEVER!
+
+**Travel Plans Page**
+- In this Travel Plans page, [palagay na lang @raven tyy]
+
+- Along with such, there is also a button on the upper left side of the page for you to go through the other pages, namely, Profile and Find Similar People Page. Just choose whatever you want to view!
+
+**Similar People Page**
+- In the Similar People Page, [palagay na lang @joel tyy]
+
+**Profile Page**
+- While in the Profile Page, you can see your personal details. To be more specific, let me walk you through each part:
+    1. In the upper-most part, you can see your profile image, which you can personally set.
+    2. Under it, you will be able to see your Personal Information such as First Name, Last Name, Username, Phone number, Email, Interests, and Travel Styles.
+    3. Under these personal information, you will see a field that you can specify, which will be the reference when you will determine the number of days needed before you are notified about your soon-to-be-true travel plans!
+    4. And at the very last part of it, you also have the option to make your personal profile private, or public. With this, you can be assured that your profile won't be easily accessible by other users using the application.
+
+*In most of these fields, you will have the option to edit it according to your desire. Just press the pencil-like button on the upper-right portion of the application, and you are good to go! Just press it again to save your details.*
+
+
+**With all of these pages combined, we hope that you would be able to properly organize your travels with your respective friends where you can easily say, TARAVEL!.** 
+
+*That is all for us, thank you very much and enjoy your plans! Enjoy and take care!*
+
 
 ## References
+- https://www.geeksforgeeks.org/flutter-remove-the-debug-banner/
+- https://api.flutter.dev/flutter/dart-typed_data/Uint8List-class.html
+- https://api.flutter.dev/flutter/dart-async/Future/Future.microtask.html
+- https://firebase.flutter.dev/docs/analytics/userid/
+- https://stackoverflow.com/questions/63070121/what-is-the-difference-in-calling-future-and-future-microtask-in-flutter
+- https://stackoverflow.com/questions/73408146/how-to-set-user-id-and-propeties-in-firebase-analytics-flutter
+- https://api.flutter.dev/flutter/material/showModalBottomSheet.html
+- https://api.flutter.dev/flutter/painting/RoundedRectangleBorder-class.html
+- https://api.flutter.dev/flutter/material/AlertDialog-class.html
+- https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
+- https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html
+- https://api.flutter.dev/flutter/widgets/AnimatedOpacity-class.html
+- https://api.flutter.dev/flutter/material/AlertDialog-class.html
+- https://stackoverflow.com/questions/53683429/flutter-change-dialog-background-color
+- https://api.flutter.dev/flutter/widgets/AnimatedContainer-class.html
+- https://api.flutter.dev/flutter/widgets/AnimatedOpacity-class.html
+- https://api.flutter.dev/flutter/material/Chip-class.html
+- https://api.flutter.dev/flutter/material/CircleAvatar-class.html
+- https://api.flutter.dev/flutter/material/ActionChip-class.html
+- https://stackoverflow.com/questions/50412484/gradient-background-on-flutter-appbar
+- https://api.flutter.dev/flutter/painting/MemoryImage-class.html
+- https://api.flutter.dev/flutter/widgets/Positioned-class.html
+- https://api.flutter.dev/flutter/material/Card-class.html
+- https://api.flutter.dev/flutter/material/Divider-class.html
+- https://api.flutter.dev/flutter/material/InputDecoration/border.html
+- https://api.flutter.dev/flutter/widgets/Spacer-class.html
+- https://api.flutter.dev/flutter/material/InputDecoration/border.html
+- https://api.flutter.dev/flutter/dart-async/Stream/Stream.empty.html
+- https://firebase.google.com/docs/reference/swift/firebasefirestore/api/reference/Classes/FieldValue
+- https://stackoverflow.com/questions/52332758/fieldvalue-arrayunion-and-cloud-firestore-with-flutter
+- https://firebase.google.com/docs/reference/swift/firebasefirestore/api/reference/Classes/FieldValue
+- https://stackoverflow.com/questions/59694940/fieldvalue-arrayremove-to-remove-an-object-from-array-of-objects-based-on-prop
+- https://api.flutter.dev/flutter/dart-convert/base64Encode.html
+- https://api.flutter.dev/flutter/dart-convert/Base64Decoder-class.html
