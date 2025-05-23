@@ -8,8 +8,16 @@
 - <b>SANTOS</b>, Joel Benedict <br/>
 
 ## Program Description
+-  A mobile application that helps users create and manage their travel plans. Users can organize their trips by setting dates, locations, and additional details like flight information and accommodations. The app also features itinerary planning, checklist creation, and the ability to share travel plans with others through QR code scanning.
+
+- This application contains various pages, namely Travel Plans, Profile, and Similar People Page.
+- In each of tehse pages, the users can try various functions.
 
 ## Installation Guide
+1. Make sure you are using an android device.
+2. Download the provided Android Package Kit {link}
+3. Install to your android device.
+4. Enjoy and happy travel planning!
 
 ## How to use the app
 - In order to use the app, you first need to be signed into an account. So if you're not yet registered, you can go ahead and click the Sign Up button. Otherwise, you can go ahead and sign into your respective accounts.
@@ -88,3 +96,7 @@
 - https://github.com/AmirBayat0/Flutter_examples/blob/main/examples/animated_splash_screen.dart
 - https://pub.dev/packages/flutter_launcher_icons
 - https://pub.dev/packages/flutter_native_splash
+- https://api.flutter.dev/flutter/dart-core/DateTime/isBefore.html
+- https://pub.dev/packages/flutter_local_notifications
+- https://api.flutter.dev/flutter/dart-async/Future/Future.delayed.html
+- https://pub.dev/documentation/timezone/latest/timezone.standalone/TZDateTime-class.html

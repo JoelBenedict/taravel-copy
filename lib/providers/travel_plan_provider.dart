@@ -31,10 +31,11 @@ class TravelPlanProvider with ChangeNotifier {
     } catch (e) {
       print('Error getting notification gap: $e');
     }
-    return 3; // Default fallback
+    return 3; // Default fallback_
   }
 
   Future<void> fetchTravelPlans() async {
+    await _scheduleNotificationsForAllPlans();
     _isLoading = true;
     notifyListeners();
 

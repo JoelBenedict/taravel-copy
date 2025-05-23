@@ -112,6 +112,9 @@ class _ProfilePageState extends State<ProfilePage> {
 
         // Load initial pending notifications count
         await _checkPendingNotifications();
+        
+        // Check notification permissions after loading
+        await _checkNotificationPermissions();
 
         if (mounted) {
           setState(() {});
@@ -1676,42 +1679,223 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _checkPendingNotifications() async {
-    try {
-      final pending = await NotificationService.getPendingNotifications();
-      setState(() {
-        _pendingNotificationsCount = pending.length;
-      });
-      
-      // Print to console for debugging
-      await NotificationService.printPendingNotifications();
-      
-      // Show a snackbar with the result
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
+  try {
+    final pending = await NotificationService.getPendingNotifications();
+    setState(() {
+      _pendingNotificationsCount = pending.length;
+    });
+    
+    // SHOWING ALL NOTIFICATION INFO
+    if (mounted) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+
+          return AlertDialog(
+            // HEADER
+            title: Row(
               children: [
-                const Icon(Icons.notifications, color: Colors.white),
-                const SizedBox(width: 12),
-                Text('Found $_pendingNotificationsCount pending notification${_pendingNotificationsCount == 1 ? '' : 's'}'),
+                const Icon(Icons.notifications_active, 
+                    color: Color.fromARGB(255, 37, 137, 152)),
+                const SizedBox(width: 10),
+                const Text('Notification Status'),
               ],
             ),
-            backgroundColor: const Color.fromARGB(255, 37, 137, 152),
-            duration: const Duration(seconds: 3),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  Text(
+                    'Pending Notifications: $_pendingNotificationsCount',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // EMPTY PENDING NOTIFS
+                  if (pending.isEmpty)
+                    const Text(
+                      'No notifications are currently scheduled.',
+                      style: TextStyle(color: Colors.grey),
+                    )
+
+                  else
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+
+                        const Text(
+                          'Scheduled notifications:',
+                          style: TextStyle(fontWeight: FontWeight.w500),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        ...pending.take(5).map((notification) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.blue[50],
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.blue[200]!),
+                            ),
+
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+
+                                Text(
+                                  notification.title ?? 'No title',
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+
+                                Text(
+                                  notification.body ?? 'No body',
+                                  style: TextStyle(color: Colors.grey[700]),
+                                ),
+
+                              ],
+                            ),
+                          ),
+                        )),
+
+                        // KUNG MAS MARAMI SA 5, AND MORE NA LANG HAHAHA
+                        if (pending.length > 5)
+                          Text(
+                            '... and ${pending.length - 5} more',
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                      ],
+                    ),
+
+                  const SizedBox(height: 16),
+
+                  Row(
+                    children: [
+                      Expanded(
+
+                        child: ElevatedButton.icon(
+
+                          onPressed: () async {
+                            await NotificationService.showTestNotification();
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Test notification sent!'),
+                                backgroundColor: Color.fromARGB(255, 37, 137, 152),
+                              ),
+                            );
+                          },
+
+                          icon: const Icon(Icons.send),
+                          label: const Text('Send Test'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        );
-      }
-    } catch (e) {
-      print('Error checking notifications: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error checking notifications: $e')),
-        );
-      }
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Close',
+                  style: TextStyle(color: Color.fromARGB(255, 6, 84, 99))),
+              ),
+            ],
+          );
+        },
+      );
+    }
+  } catch (e) {
+    print('Error checking notifications: $e');
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error checking notifications: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+}
+
+  // Checking notification permissions
+  Future<void> _checkNotificationPermissions() async {
+    final enabled = await NotificationService.areNotificationsEnabled();
+    
+    if (!enabled && mounted) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+
+          return AlertDialog(
+
+            title: const Row(
+              children: [
+                Icon(Icons.warning, color: Colors.orange),
+                SizedBox(width: 10),
+                Text('Notifications Disabled'),
+              ],
+            ),
+
+            content: const Text(
+              'Notifications are currently disabled for this app. '
+              'You won\'t receive travel reminders. Would you like to enable them?'
+            ),
+
+
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Cancel'),
+              ),
+
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(context);
+                  final granted = await NotificationService.requestPermissions();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          granted 
+                            ? 'Notifications enabled successfully!' 
+                            : 'Failed to enable notifications. Please check your device settings.'
+                        ),
+                        backgroundColor: granted 
+                          ? const Color.fromARGB(255, 37, 137, 152)
+                          : Colors.red,
+                      ),
+                    );
+                  }
+                },
+                
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color.fromARGB(255, 37, 137, 152),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Enable'),
+              ),
+            ],
+          );
+        },
+      );
     }
   }
 }

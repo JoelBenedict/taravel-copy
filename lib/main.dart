@@ -20,11 +20,13 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   ); // Initialize Firebase
 
-  // Initialize Notification Service
-  await NotificationService.initialize();
-  
-  // Request notification permissions
-  await NotificationService.requestPermissions();
+  // Initialize notification service
+  try {
+    await NotificationService.initialize();
+    print('✅ NotificationService initialized successfully');
+  } catch (e) {
+    print('❌ Failed to initialize NotificationService: $e');
+  }
 
   runApp(
     MultiProvider(
