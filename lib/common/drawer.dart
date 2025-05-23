@@ -1,3 +1,4 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 
 class DrawerComponent extends StatelessWidget {
@@ -31,11 +32,20 @@ class DrawerComponent extends StatelessWidget {
                 topRight: Radius.circular(60),
               ),
             ),
-            child: const Center(
-              child: Icon(
-                Icons.account_circle,
-                size: 80,
-                color: Colors.white,
+            child: Center(
+              child: Container(
+                height: MediaQuery.of(context).size.height * 0.4,
+                child: Center(
+                  child: FadeInDown(
+                    duration: const Duration(milliseconds: 800),
+                    child: Image.asset(
+                      'assets/images/taravel_logo.png',
+                      fit: BoxFit.fitWidth,
+                      height: 120,
+                      width: 120,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -43,6 +53,15 @@ class DrawerComponent extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
+                ListTile(
+                  leading: const Icon(Icons.person,
+                      color: Color.fromRGBO(53, 214, 237, 1.000)),
+                  title: const Text('Profile Page'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, '/profile');
+                  },
+                ),
                 ListTile(
                   leading: const Icon(Icons.map,
                       color: Color.fromRGBO(53, 214, 237, 1.000)),

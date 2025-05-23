@@ -36,7 +36,7 @@ class AuthProvider with ChangeNotifier {
         password: password,
       );
       // Pagkatapos mag sign in, punta sa profile page
-      Navigator.pushReplacementNamed(context, '/profile');
+      Navigator.pushReplacementNamed(context, '/travelPlans');
     } on FirebaseAuthException catch (e) {
       // Pang identify ng ibat ibang errors for sign in
       String errorMessage;

@@ -12,6 +12,8 @@ import 'package:travel_planning_app/screens/share_plan_page.dart';
 import 'package:travel_planning_app/screens/itinerary_page.dart';
 import 'package:travel_planning_app/common/location_autocomplete.dart';
 
+import '../common/drawer.dart';
+
 class TravelPlansPage extends StatefulWidget {
   const TravelPlansPage({super.key});
 
@@ -31,8 +33,8 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
   DateTimeRange? _selectedDateRange;
   bool _showAdditionalFields = false;
   String? _editingPlanId;
-  QRViewController? _qrController; 
-  bool _isScanning = false; 
+  QRViewController? _qrController;
+  bool _isScanning = false;
 
   @override
   void initState() {
@@ -557,6 +559,7 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const DrawerComponent(),
       body: _isScanning
           ? Stack(
               children: [
@@ -621,10 +624,11 @@ class _TravelPlansPageState extends State<TravelPlansPage> {
                     children: [
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          icon:
-                              const Icon(Icons.arrow_back, color: Colors.white),
-                          onPressed: () => Navigator.of(context).pop(),
+                        child: Builder(
+                          builder: (context) => IconButton(
+                            icon: const Icon(Icons.menu, color: Colors.white),
+                            onPressed: () => Scaffold.of(context).openDrawer(),
+                          ),
                         ),
                       ),
                       Text(

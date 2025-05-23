@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:travel_planning_app/screens/friend_requests_page.dart';
 import '../providers/user_provider.dart';
 import 'user_profile_page.dart';
+import '../common/drawer.dart';
 
 class FindSimilarPeoplePage extends StatefulWidget {
   @override
@@ -32,6 +33,7 @@ class _FindSimilarPeoplePageState extends State<FindSimilarPeoplePage>
     userProvider = Provider.of<UserProvider>(context);
 
     return Scaffold(
+      drawer: const DrawerComponent(),
       body: Column(
         children: [
           Container(
@@ -52,9 +54,11 @@ class _FindSimilarPeoplePageState extends State<FindSimilarPeoplePage>
                 ),
                 Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
+                    Builder(
+                      builder: (context) => IconButton(
+                        icon: const Icon(Icons.menu, color: Colors.white),
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      ),
                     ),
                     Expanded(
                       child: Center(

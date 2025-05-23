@@ -4,7 +4,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:travel_planning_app/models/travel_plan_model.dart';
 
 class NotificationService {
-  static final FlutterLocalNotificationsPlugin _notifications = 
+  static final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
 
   static bool _initialized = false;
@@ -16,15 +16,15 @@ class NotificationService {
     // Initialize timezone data
     tz.initializeTimeZones();
 
-    const AndroidInitializationSettings androidSettings = 
+    const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
-    
-    const DarwinInitializationSettings iosSettings = 
+
+    const DarwinInitializationSettings iosSettings =
         DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        );
+      requestAlertPermission: true,
+      requestBadgePermission: true,
+      requestSoundPermission: true,
+    );
 
     const InitializationSettings settings = InitializationSettings(
       android: androidSettings,
@@ -49,7 +49,7 @@ class NotificationService {
   static Future<bool> requestPermissions() async {
     final androidPlugin = _notifications.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
-    
+
     final iosPlugin = _notifications.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
 
@@ -61,10 +61,11 @@ class NotificationService {
 
     if (iosPlugin != null) {
       granted = await iosPlugin.requestPermissions(
-        alert: true,
-        badge: true,
-        sound: true,
-      ) ?? false;
+            alert: true,
+            badge: true,
+            sound: true,
+          ) ??
+          false;
     }
 
     return granted;
@@ -123,7 +124,7 @@ class NotificationService {
         ),
       ),
       payload: travelPlan.id,
-      uiLocalNotificationDateInterpretation: 
+      uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -164,7 +165,7 @@ class NotificationService {
   }) async {
     // Cancel all existing notifications
     await cancelAllNotifications();
-    
+
     // Schedule new notifications
     await scheduleAllTravelPlanNotifications(
       travelPlans: travelPlans,
@@ -173,7 +174,8 @@ class NotificationService {
   }
 
   // Get all pending notification requests
-  static Future<List<PendingNotificationRequest>> getPendingNotifications() async {
+  static Future<List<PendingNotificationRequest>>
+      getPendingNotifications() async {
     return await _notifications.pendingNotificationRequests();
   }
 
