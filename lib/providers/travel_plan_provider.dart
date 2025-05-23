@@ -35,7 +35,7 @@ class TravelPlanProvider with ChangeNotifier {
   }
 
   Future<void> fetchTravelPlans() async {
-    await _scheduleNotificationsForAllPlans();
+    // await _scheduleNotificationsForAllPlans();
     _isLoading = true;
     notifyListeners();
 

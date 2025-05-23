@@ -115,8 +115,8 @@ class NotificationService {
         notificationDateTime.year,
         notificationDateTime.month,
         notificationDateTime.day,
-        23,
-        19, 
+        9,
+        0, 
         0, 
       );
     
